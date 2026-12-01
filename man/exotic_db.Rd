@@ -13,7 +13,7 @@ A data frame with 25 rows and 3 columns:
 }
 }
 \source{
-\url{https://doi.org/10.6084/m9.figshare.21666191}
+\doi{10.6084/m9.figshare.21666191}
 }
 \usage{
 exotic_db

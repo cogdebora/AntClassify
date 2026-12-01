@@ -51,5 +51,5 @@
 #'
 #' Vieira, V. B. (2025). Quem sao e onde estao as formigas exoticas do Brasil? Master's thesis, Universidade Federal do Parana, Curitiba, Brazil.
 #'
-#' @source \url{https://doi.org/10.6084/m9.figshare.21666191}
+#' @source \doi{10.6084/m9.figshare.21666191}
 "exotic_db"
