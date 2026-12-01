@@ -1,5 +1,0 @@
-ATENÇÃO: antes de instalar ou construir este pacote, execute em R, na raiz do pacote:
-source("data-raw/update_generic_db.R")
-
-Este passo é obrigatório porque os objetos compilados data/generic_db.rda e R/sysdata.rda
-não puderam ser regenerados neste ambiente sem R. Depois execute R CMD check.
