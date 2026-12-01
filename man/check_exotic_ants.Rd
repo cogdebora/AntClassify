@@ -30,9 +30,9 @@ abundances as a proportion of the total community.}
 }
 \value{
 Invisibly returns a list with two elements:
-\item{table}{A data frame containing exotic species detected, with columns species, abundance, and percentage.}
+\item{table}{A data frame with exotic species detected. Columns: \code{species}, \code{origin} (\code{"Exotic"} or \code{"Exotic (native in some regions)"}), \code{source} (Wong et al. 2023 / Vieira 2025), \code{native_in_some_brazil_regions}, \code{abundance}, and \code{percentage}.}
 \item{plot}{A ggplot2 object.}
 }
 \description{
-Checks a community matrix for known exotic ant species in Brazil sourced from Vieira (2025).
+Checks a community matrix for known exotic ant species in Brazil. The list is compiled from Wong et al. (2023) and Vieira (2025) and stored in \code{exotic_db}.
 }

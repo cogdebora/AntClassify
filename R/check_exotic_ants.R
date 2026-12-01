@@ -1,5 +1,5 @@
 #' @title Identify Exotic Ant Species (Brazil)
-#' @description Checks a community matrix for known exotic ant species in Brazil sourced from Vieira (2025).
+#' @description Checks a community matrix for known exotic ant species in Brazil. The list is compiled from Wong et al. (2023) and Vieira (2025) and stored in \code{exotic_db}.
 #' @param comm A community matrix where species are columns and samples are rows.
 #' @param verbose Logical; if \code{TRUE}, displays progress messages.
 #' @param plot Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).
@@ -13,7 +13,7 @@
 #' @importFrom scales percent_format
 #' @importFrom stats reorder
 #' @return Invisibly returns a list with two elements:
-#'   \item{table}{A data frame containing exotic species detected, with columns species, abundance, and percentage.}
+#'   \item{table}{A data frame with exotic species detected. Columns: \code{species}, \code{origin} (\code{"Exotic"} or \code{"Exotic (native in some regions)"}), \code{source} (Wong et al. 2023 / Vieira 2025), \code{native_in_some_brazil_regions}, \code{abundance}, and \code{percentage}.}
 #'   \item{plot}{A ggplot2 object.}
 #' @export
 check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("status", "species"),
@@ -38,15 +38,9 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
   if (verbose) message("Step 1: Preparing community data...")
 
   # Internal exotic species list (Brazil)
-  exotic_list <- c(
-    "Tapinoma melanocephalum", "Technomyrmex vitiensis", "Paratrechina longicornis",
-    "Cardiocondyla emeryi", "Cardiocondyla minutior", "Cardiocondyla obscurior",
-    "Cardiocondyla wroughtonii", "Monomorium floricola", "Monomorium pharaonis",
-    "Pheidole megacephala", "Strumigenys emmae", "Strumigenys rogeri",
-    "Tetramorium bicarinatum", "Tetramorium caldarium", "Tetramorium lanuginosum",
-    "Tetramorium lucayanum", "Tetramorium simillimum", "Trichomyrmex destructor",
-    "Leptogenys maxillosa"
-  )
+  # Internal exotic species list (Brazil), from exotic_db
+  # Source: Wong et al. (2023) + Vieira (2025)
+  exotic_list <- exotic_db$species
 
   # Prepare community data
   numeric_data <- as.data.frame(comm)
@@ -63,9 +57,22 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
   )
 
   species_df$percentage <- (species_df$abundance / total_abundance) * 100
-  species_df$origin <- ifelse(species_df$species %in% exotic_list, "Exotic", "Native/Not Listed")
+  # Merge with exotic_db to get source and regional status
+  species_df <- merge(species_df, exotic_db, by = "species", all.x = TRUE)
+  species_df$is_exotic <- !is.na(species_df$source)
+  species_df$origin <- ifelse(
+    is.na(species_df$source),
+    "Native/Not Listed",
+    ifelse(species_df$native_in_some_brazil_regions,
+           "Exotic (native in some regions)",
+           "Exotic")
+  )
 
   if (verbose) message("Step 2: Generating results...")
+  if (verbose) {
+    .v <- if (exists("exotic_db", inherits = TRUE)) attr(exotic_db, "version") else NULL
+    if (!is.null(.v)) message("exotic_db version: ", .v)
+  }
 
   # Prepare data for status plot
   plot_data <- dplyr::group_by(species_df, origin)
@@ -73,7 +80,8 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
   plot_data <- dplyr::mutate(plot_data, prop = total / sum(total))
 
   # Identify exotic species
-  exotic_species <- species_df[species_df$origin == "Exotic", ]
+  # Identify exotic species (includes both classic and regional)
+  exotic_species <- species_df[species_df$is_exotic, ]
   rownames(exotic_species) <- NULL
 
   # --- Generate plot based on plot_type ---
@@ -83,7 +91,11 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
     p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = stats::reorder(origin, prop), y = prop, fill = origin)) +
       ggplot2::geom_col(color = "black", width = 0.7) +
       ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-      ggplot2::scale_fill_manual(values = c("Exotic" = "#d95f02", "Native/Not Listed" = "#1b9e77")) +
+      ggplot2::scale_fill_manual(values = c(
+        "Exotic" = "#d95f02",
+        "Exotic (native in some regions)" = "#e6ab02",
+        "Native/Not Listed" = "#1b9e77"
+      )) +
       ggplot2::labs(
         title = "Proportion of Exotic vs. Native Species",
         x = "Status",
@@ -139,14 +151,17 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
     message("\n********************************************************************************")
     if (nrow(exotic_species) > 0) {
       message("EXOTIC SPECIES DETECTED:")
-      print(exotic_species[, c("species", "abundance", "percentage")])
+      print(exotic_species[, c("species", "origin", "source", "abundance", "percentage")])
     } else {
       message("No exotic species from the target list were detected in this community.")
     }
-    message("\nDATA SOURCE:")
-    message("Vieira, V. B. (2025). 'Quem s\u00e3o e onde est\u00e3o as formigas ex\u00f3ticas do Brasil?'")
+    message("\nDATA SOURCES:")
+    message("Wong, M. K. L., Gu\u00e9nard, B., & Economo, E. P. (2023).")
+    message("The global spread and invasion capacities of alien ants.")
+    message("Current Biology, 33(3), 566-571.")
+    message("Vieira, V. B. (2025). \"Quem s\u00e3o e onde est\u00e3o as formigas ex\u00f3ticas do Brasil?\"")
     message("Master's thesis, Universidade Federal do Paran\u00e1, Curitiba, Brazil.")
-    message("Full reference available in the package documentation: ?check_exotic_ants")
+    message("Full references available in the package documentation: ?check_exotic_ants")
     message("********************************************************************************")
   }
 

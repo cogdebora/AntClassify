@@ -4,20 +4,25 @@
 \name{delabie_db}
 \alias{delabie_db}
 \alias{endemic_db}
-\alias{exotic_db}
 \alias{generic_db}
 \alias{rarity_db}
 \alias{silva_db}
 \alias{silvestre_db}
-\title{Internal datasets used by AntClassify.}
+\title{Internal datasets used by AntClassify}
 \format{
-Data frames
+\describe{
+\item{delabie_db}{27 rows and 2 columns: target and guild.}
+\item{endemic_db}{49 rows and 2 columns: species and status.}
+\item{generic_db}{48 rows and 5 columns: target, guild,
+guild_status, guild_notes, and foraging_strategy.}
+\item{rarity_db}{120 rows and 3 columns: species, assessed, and rarity_form.}
+\item{silva_db}{58 rows and 2 columns: target and guild.}
+\item{silvestre_db}{66 rows and 2 columns: target and guild.}
+}
 
 An object of class \code{data.frame} with 49 rows and 2 columns.
 
-An object of class \code{data.frame} with 19 rows and 2 columns.
-
-An object of class \code{data.frame} with 45 rows and 2 columns.
+An object of class \code{data.frame} with 48 rows and 5 columns.
 
 An object of class \code{data.frame} with 120 rows and 3 columns.
 
@@ -30,8 +35,6 @@ delabie_db
 
 endemic_db
 
-exotic_db
-
 generic_db
 
 rarity_db
@@ -41,7 +44,14 @@ silva_db
 silvestre_db
 }
 \description{
-Internal datasets used by AntClassify.
+The datasets distributed with AntClassify include functional
+guild, rarity, exotic status and endemic status resources.
+Their classifications represent independent systems.
+}
+\details{
+The generic_db database contains the primary AntClassify
+guild assignment and associated metadata. DataDeficient taxa
+have NA in guild and are excluded from guild-proportion plots.
 }
 \keyword{datasets}
 \keyword{internal}

@@ -4,7 +4,15 @@
 \alias{antclassify}
 \title{AntClassify Full Ecological Pipeline}
 \usage{
-antclassify(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5)
+antclassify(
+  comm,
+  verbose = TRUE,
+  plot = TRUE,
+  validate = TRUE,
+  delay = 0.5,
+  ask = TRUE,
+  preferred_guilds = NULL
+)
 }
 \arguments{
 \item{comm}{Community matrix (samples x species). Species names as columns, samples as rows.}
@@ -16,6 +24,10 @@ antclassify(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5)
 \item{validate}{Logical; if TRUE, validates species names using GBIF.}
 
 \item{delay}{Numeric; seconds between API calls (if validate = TRUE).}
+
+\item{ask}{Logical; if TRUE (default), allows interactive resolution of ambiguous guild classifications in \code{assign_guild_ants}. Set to FALSE for non-interactive use.}
+
+\item{preferred_guilds}{Optional named list to specify preferred guilds for genera with multiple options. Passed to \code{assign_guild_ants}; see \code{?assign_guild_ants} for details.}
 }
 \value{
 A list containing results from all analyses (guilds, exotic, endemic, rarity).

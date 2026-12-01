@@ -7,6 +7,8 @@
 #' @param plot Logical; if TRUE, displays guild proportion plots (passed to assign_guild_ants).
 #' @param validate Logical; if TRUE, validates species names using GBIF.
 #' @param delay Numeric; seconds between API calls (if validate = TRUE).
+#' @param ask Logical; if TRUE (default), allows interactive resolution of ambiguous guild classifications in \code{assign_guild_ants}. Set to FALSE for non-interactive use.
+#' @param preferred_guilds Optional named list to specify preferred guilds for genera with multiple options. Passed to \code{assign_guild_ants}; see \code{?assign_guild_ants} for details.
 #' @return A list containing results from all analyses (guilds, exotic, endemic, rarity).
 #' @export
 #'
@@ -25,7 +27,7 @@
 #' results$endemic$table
 #' results$rarity$table
 #' }
-antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5) {
+antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5, ask = TRUE, preferred_guilds = NULL) {
 
   if (verbose) message("*************************************************")
   if (verbose) message("Starting AntClassify")
@@ -51,7 +53,7 @@ antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, dela
 
   # Run guild classification (validation already handled above)
   if (verbose) message("\n>>> Running guild classification")
-  results$guilds <- assign_guild_ants(comm, verbose = verbose, plot = plot, validate = FALSE)
+  results$guilds <- assign_guild_ants(comm, verbose = verbose, plot = plot, validate = FALSE, ask = ask, preferred_guilds = preferred_guilds)
 
   # Run exotic check (no additional validation)
   if (verbose) message("\n>>> Checking exotic species")

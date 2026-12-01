@@ -9,23 +9,29 @@ assign_guild_ants(
   verbose = TRUE,
   plot = TRUE,
   validate = TRUE,
-  delay = 0.5
+  delay = 0.5,
+  ask = TRUE,
+  preferred_guilds = NULL
 )
 }
 \arguments{
 \item{comm}{A community matrix where species are columns and samples are rows.}
 
-\item{verbose}{Logical; if \code{TRUE}, displays progress messages.}
+\item{verbose}{Logical; if TRUE, displays progress messages.}
 
-\item{plot}{Logical; if \code{TRUE}, displays guild proportion plots.}
+\item{plot}{Logical; if TRUE, displays guild proportion plots.}
 
-\item{validate}{Logical; if \code{TRUE}, validates species names using GBIF before analysis.}
+\item{validate}{Logical; if TRUE, validates species names using GBIF before analysis.}
 
-\item{delay}{Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.}
+\item{delay}{Numeric; seconds to wait between GBIF API calls when validate = TRUE.}
+
+\item{ask}{Logical; if TRUE (default), prompts for interactive resolution of ambiguous classifications. Set to FALSE for non-interactive use (reproducible scripts, testing, vignettes).}
+
+\item{preferred_guilds}{Optional named list to specify preferred guilds for genera with multiple options (e.g., \code{list(Solenopsis = "Specialist litter or soil predators (cryptic)")}). Works with \code{ask = FALSE} for reproducible workflows. Options are validated against \code{guild_alternatives}.}
 }
 \value{
 Invisibly returns a list with two elements:
-\item{table}{A data frame containing species, abundance, percentage, and guild assignments from each system.}
+\item{table}{A data frame with species, abundance, percentage, guild assignments from each system, and \code{antclassify_assignment_level} ("genus" or "species") indicating the taxonomic level of the assignment.}
 \item{plots}{A list of four ggplot2 objects, one for each guild classification system.}
 }
 \description{

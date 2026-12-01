@@ -8,6 +8,9 @@
 #'   for aggregation. Must be one of \code{"antclassify_guild"}, \code{"silva_guild"},
 #'   \code{"delabie_guild"}, or \code{"silvestre_guild"}. Default is
 #'   \code{"antclassify_guild"}.
+#' @param validate Logical; if TRUE, validates species names via GBIF ONCE before processing sites. Default is FALSE for reproducibility.
+#' @param delay Numeric; seconds between GBIF API calls when validate = TRUE.
+#' @param ask Logical; if TRUE, prompts for interactive resolution of ambiguous guild classifications for each site. Default is FALSE for non-interactive multi-site workflows (recommended for reproducibility).
 #' @param ... Additional arguments passed to \code{\link{assign_guild_ants}} (for
 #'   example, \code{validate}, \code{delay}). Note that \code{plot} is always set
 #'   to \code{FALSE} inside this function to avoid displaying one plot per site.
@@ -38,7 +41,7 @@
 #' results$guild_abundance
 #' results$guild_richness
 #' @export
-antclassify_community <- function(comm, guild_col = "antclassify_guild", ...) {
+antclassify_community <- function(comm, guild_col = "antclassify_guild", ask = FALSE, validate = FALSE, delay = 0.5, ...) {
 
   # Input validation
   if (!is.data.frame(comm) && !is.matrix(comm)) {
@@ -56,6 +59,13 @@ antclassify_community <- function(comm, guild_col = "antclassify_guild", ...) {
   # Row names
   if (is.null(rownames(comm))) {
     rownames(comm) <- paste0("Site_", seq_len(nrow(comm)))
+  }
+
+  # Validate species names once before processing sites (avoids N GBIF calls)
+  if (isTRUE(validate)) {
+    comm <- as.data.frame(comm)
+    comm <- validate_species_names(comm, verbose = TRUE, delay = delay)
+    comm <- as.matrix(comm)
   }
 
   n_sites <- nrow(comm)
@@ -87,7 +97,7 @@ antclassify_community <- function(comm, guild_col = "antclassify_guild", ...) {
     }
 
     # Suppress plot printing inside assign_guild_ants
-    result <- assign_guild_ants(site_comm, plot = FALSE, ...)
+    result <- assign_guild_ants(site_comm, plot = FALSE, ask = ask, validate = FALSE, ...)
     species_table <- result$table
 
     # Aggregate by chosen guild column

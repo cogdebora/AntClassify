@@ -4,7 +4,14 @@
 \alias{antclassify_community}
 \title{Classify Ant Communities Across Multiple Sites}
 \usage{
-antclassify_community(comm, guild_col = "antclassify_guild", ...)
+antclassify_community(
+  comm,
+  guild_col = "antclassify_guild",
+  ask = FALSE,
+  validate = FALSE,
+  delay = 0.5,
+  ...
+)
 }
 \arguments{
 \item{comm}{A community matrix with sites as rows and species as columns.
@@ -14,6 +21,12 @@ Species names must match the nomenclature used in the internal databases.}
 for aggregation. Must be one of \code{"antclassify_guild"}, \code{"silva_guild"},
 \code{"delabie_guild"}, or \code{"silvestre_guild"}. Default is
 \code{"antclassify_guild"}.}
+
+\item{ask}{Logical; if TRUE, prompts for interactive resolution of ambiguous guild classifications for each site. Default is FALSE for non-interactive multi-site workflows (recommended for reproducibility).}
+
+\item{validate}{Logical; if TRUE, validates species names via GBIF ONCE before processing sites. Default is FALSE for reproducibility.}
+
+\item{delay}{Numeric; seconds between GBIF API calls when validate = TRUE.}
 
 \item{...}{Additional arguments passed to \code{\link{assign_guild_ants}} (for
 example, \code{validate}, \code{delay}). Note that \code{plot} is always set

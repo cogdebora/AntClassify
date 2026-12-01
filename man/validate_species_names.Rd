@@ -4,7 +4,13 @@
 \alias{validate_species_names}
 \title{Validate Species Names Using GBIF API}
 \usage{
-validate_species_names(comm, verbose = TRUE, delay = 0.5)
+validate_species_names(
+  comm,
+  verbose = TRUE,
+  delay = 0.5,
+  return_changes = FALSE,
+  use_cache = TRUE
+)
 }
 \arguments{
 \item{comm}{A community matrix (rows = sites, columns = species).}
@@ -12,19 +18,45 @@ validate_species_names(comm, verbose = TRUE, delay = 0.5)
 \item{verbose}{Logical; if TRUE, displays progress messages.}
 
 \item{delay}{Numeric; seconds to wait between API calls (default 0.5).}
+
+\item{return_changes}{Logical; if TRUE, returns a list with components
+\code{comm} (updated community matrix) and \code{changes} (a data frame
+documenting every name checked). Default is FALSE (returns \code{comm}
+only, with the changes data frame attached as attribute \code{gbif_changes}).}
+
+\item{use_cache}{Logical; if TRUE (default), caches GBIF responses locally
+and reuses them across calls. Disable to force a fresh API call.}
 }
 \value{
-A community matrix with updated column names (accepted names when available).
+If \code{return_changes = FALSE} (default), a community matrix with
+updated column names. The changes table is attached as attribute
+\code{gbif_changes} and the access date as \code{gbif_access_date}.
+\code{gbif_backbone_version} (recorded via \code{rgbif::gbif_citation()}) and the \code{rgbif} package version as \code{rgbif_version}. These metadata allow the taxonomy version to be checked for reproducibility.
+If \code{return_changes = TRUE}, a list with components \code{comm} and
+\code{changes}. The changes data frame has columns: \code{original_name},
+\code{matched_name}, \code{matchType}, \code{usageKey}, \code{from_cache}
+(logical), and \code{changed} (logical).
 }
 \description{
-Checks species names against the GBIF taxonomic backbone. If an exact match is found,
-the accepted name (or canonical name) is used. If no exact match is found, the
-original name is kept and a warning is issued, indicating that the name may be
-outdated or misspelled.
+Checks species names against the GBIF taxonomic backbone. If an exact match
+is found, the accepted name (or canonical name) is used. If no exact match
+is found, the original name is kept and a warning is issued.
+}
+\details{
+Results are cached locally to ensure reproducibility across runs
+(\code{use_cache = TRUE}, default). The cache is stored in the
+user-specific directory returned by \code{tools::R_user_dir("AntClassify", "cache")}.
 }
 \examples{
 \dontrun{
 data(ant_community)
-comm_validated <- validate_species_names(ant_community, verbose = TRUE)
+# Return matrix only (default)
+comm_validated <- validate_species_names(ant_community)
+# Retrieve the changes table
+changes <- attr(comm_validated, "gbif_changes")
+# Or return both at once
+out <- validate_species_names(ant_community, return_changes = TRUE)
+out$comm
+out$changes
 }
 }

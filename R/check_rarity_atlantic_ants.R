@@ -37,46 +37,12 @@ check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
 
   if (verbose) message("Step 1: Preparing community data and rarity database...")
 
-  # Internal rarity database
-  rarity_db <- data.frame(
-    species = c(
-      "Acanthoponera mucronata", "Acropyga guianensis", "Alfaria minuta", "Brachymyrmex coactus",
-      "Camponotus trapezoideus", "Ectatomma tuberculatum", "Eurhopalothrix bruchi", "Leptogenys unistimulosa",
-      "Mayaponera arhuaca", "Megalomyrmex incisus", "Neivamyrmex punctaticeps", "Oxyepoecus longicephalus",
-      "Oxyepoecus reticulatus", "Procryptocerus convergens", "Pseudomyrmex tenuis", "Pseudoponera gilberti",
-      "Pseudoponera stigma", "Strumigenys cultrigera", "Strumigenys gytha", "Strumigenys precava",
-      "Strumigenys schulzi", "Strumigenys smithii", "Thaumatomyrmex atrox", "Wasmannia scrobifera",
-      "Apterostigma acre", "Camponotus atriceps", "Camponotus blandus", "Camponotus crassus",
-      "Camponotus lespesii", "Camponotus senex", "Crematogaster arata", "Crematogaster rochai",
-      "Cyphomyrmex major", "Dorymyrmex brunneus", "Hypoponera distinguenda", "Linepithema leucomelas",
-      "Linepithema micans", "Mycocepurus goeldii", "Mycocepurus smithii", "Myrmelachista arthuri",
-      "Myrmelachista catharinae", "Myrmelachista ruzskyi", "Neivamyrmex pseudops", "Ochetomyrmex subpolitus",
-      "Octostruma balzani", "Oxyepoecus plaumanni", "Pheidole aberrans", "Pheidole fimbriata",
-      "Pheidole obscurithorax", "Pheidole subarmata", "Pogonomyrmex naegelii", "Pseudomyrmex gracilis",
-      "Pseudomyrmex phyllophilus", "Pseudomyrmex schuppi", "Solenopsis geminata", "Thaumatomyrmex mutilatus",
-      "Typhlomyrmex rogenhoferi", "Wasmannia rochai", "Acropyga xexsanguis", "Acropyga panamensis",
-      "Basiceros convexiceps", "Brachymyrmex patagonicus", "Camponotus canescens", "Cephalotes angustus",
-      "Crematogaster corticicola", "Cylindromyrmex brasiliensis", "Cyphomyrmex transversus", "Eciton quadriglume",
-      "Ectatomma brunneum", "Ectatomma permagnum", "Eurhopalothrix gravis", "Gnamptogenys haenschi",
-      "Gnamptogenys interrupta", "Gnamptogenys sulcata", "Holcoponera pleurodon", "Labidus mars",
-      "Linepithema pulex", "Mycetarotes carinatus", "Mycetarotes parallelus", "Mycetomoellerius urichii",
-      "Mycetophylax olitor", "Neoponera unidentata", "Nesomyrmex echinatinodis", "Oxyepoecus bruchi",
-      "Oxyepoecus vezenyii", "Procryptocerus regularis", "Pseudomyrmex oculatus", "Rasopone lunaris",
-      "Rogeria subarmata", "Strumigenys carinithorax", "Strumigenys epelys", "Strumigenys fridericimuelleri",
-      "Brachymyrmex feitosai", "Heteroponera inermis", "Lachnomyrmex victori", "Megalomyrmex iheringi",
-      "Megalomyrmex myops", "Mycetophylax plaumanni", "Oxyepoecus crassinodus", "Strumigenys splendens",
-      "Typhlomyrmex reichenspergeri", "Phalacromyrmex fugax", "Poneracantha lucaris", "Strumigenys dapsilis",
-      "Strumigenys reticeps", "Lachnomyrmex nordestinus", "Megalomyrmex pusillus", "Oxyepoecus browni",
-      "Sphinctomyrmex stali", "Strumigenys sanctipauli", "Brachymyrmex micromegas", "Camponotus tripartitus",
-      "Diaphoromyrma sofiae", "Eurhopalothrix speciosa", "Heteroponera robusta", "Mycetarotes senticosus",
-      "Mycetophylax auritus", "Neoponera metanotalis", "Strumigenys dentinasis", "Strumigenys substricta"
-    ),
-    rarity_form = c(
-      rep("Form 1", 24), rep("Form 2", 34), rep("Form 3", 34), rep("Form 4", 9),
-      rep("Form 5", 4), rep("Form 6", 5), rep("Form 7", 10)
-    ),
-    stringsAsFactors = FALSE
-  )
+  # Use rarity_db from package (loaded from R/sysdata.rda)
+  # Columns: species, assessed, rarity_form (Form 1-7)
+  # Version: 2.0.0 (see data_documentation.R)
+  if (verbose && !is.null(attr(rarity_db, 'version'))) {
+    message('Rarity database (rarity_db) version: ', attr(rarity_db, 'version'))
+  }
 
   # Prepare community data
   numeric_data <- as.data.frame(comm)
@@ -96,7 +62,9 @@ check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
 
   # Merge with rarity database
   species_df <- merge(species_df, rarity_db, by = "species", all.x = TRUE)
-  species_df$rarity_form[is.na(species_df$rarity_form)] <- "Common"
+  # Species not in rarity_db are UNASSESSED, not 'Common'
+  species_df$assessed[is.na(species_df$assessed)] <- FALSE
+  species_df$rarity_form[is.na(species_df$rarity_form)] <- 'Unassessed'
 
   species_df$percentage <- (species_df$abundance / total_abundance) * 100
 
@@ -108,7 +76,11 @@ check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
   plot_data <- dplyr::mutate(plot_data, prop = total / sum(total))
 
   # Identify rare species (excluding "Common")
-  rare_species <- species_df[species_df$rarity_form != "Common", ]
+  # Identify rare species: only those assessed (in DB) with a rarity form 1-7
+  rare_species <- species_df[
+    species_df$assessed %in% TRUE &
+    grepl('^Form [1-7]$', species_df$rarity_form),
+  ]
   rownames(rare_species) <- NULL
 
   # --- Generate plot based on plot_type ---
@@ -118,6 +90,19 @@ check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
     p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = stats::reorder(rarity_form, prop), y = prop, fill = rarity_form)) +
       ggplot2::geom_col(color = "black", width = 0.7) +
       ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+      ggplot2::scale_fill_manual(
+        values = c(
+          "Form 1" = "#fee5d9",
+          "Form 2" = "#fcbba1",
+          "Form 3" = "#fc9272",
+          "Form 4" = "#fb6a4a",
+          "Form 5" = "#ef3b2c",
+          "Form 6" = "#cb181d",
+          "Form 7" = "#99000d",
+          "Unassessed" = "#cccccc"
+        ),
+        na.value = "#cccccc"
+      ) +
       ggplot2::labs(
         title = "Ant Rarity Forms Distribution",
         x = "Rarity Classification",
@@ -180,11 +165,22 @@ check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
     } else {
       message("No rare species from the target list were detected.")
     }
+    # Report unassessed species separately
+    unassessed_species <- species_df[species_df$rarity_form == "Unassessed", ]
+    if (nrow(unassessed_species) > 0) {
+      message("\nNOTE: ", nrow(unassessed_species),
+              " species were NOT assessed (not in the Atlantic Forest rarity database).")
+      message("These are UNASSESSED, not \"common\". They are absent from rarity_db,")
+      message("so no rarity form can be assigned to them here.")
+      message("Unassessed species: ",
+              paste(unassessed_species$species, collapse = ", "))
+    }
+    
     message("\nDATA SOURCE AND REFERENCE:")
     message("Silva, N. S., Maciel, E. A., Prado, L. P., Silva, O. G., Barbosa, D. A.,")
     message("Andrade-Silva, J., ... & Morini, M. S. (2024).")
     message("'Ant rarity and vulnerability in Brazilian Atlantic Forest fragments.'")
-    message("Biological Conservation, 296, 110640.")
+    message("Biological Conservation, 296, 110640. https://doi.org/10.1016/j.biocon.2024.110640")
     message("********************************************************************************")
   }
 

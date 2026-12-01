@@ -85,6 +85,10 @@ check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
   species_df$status <- ifelse(species_df$species %in% endemic_list, "Endemic (AF)", "Other/Not Listed")
 
   if (verbose) message("Step 2: Generating results...")
+  if (verbose) {
+    .v <- if (exists("endemic_db", inherits = TRUE)) attr(get("endemic_db", inherits = TRUE), "version") else NULL
+    if (!is.null(.v)) message("endemic_db version: ", .v)
+  }
 
   # Prepare data for status plot
   plot_data <- dplyr::group_by(species_df, status)

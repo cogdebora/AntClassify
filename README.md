@@ -106,20 +106,6 @@ For more detailed examples and function documentation, see the package vignettes
 ```r
 vignette("antclassify_workflow", package = "AntClassify")
 ```
-## Accessing internal reference databases
-
-All internal classification tables used by AntClassify are available directly in R. You can inspect them without modifying the package source code:
-
-```r
-data(generic_db)        # Genus-level guild classification (AntClassify system)
-data(rarity_db)         # Rarity categories for Atlantic Forest species
-data(exotic_db)         # Ant species recorded as exotic in Brazil
-data(endemic_db)        # Atlantic Forest endemic species
-data(delabie_db)        # Guilds from Delabie et al. (2000)
-data(silvestre_db)      # Guilds from Silvestre et al. (2003)
-data(silva_db)          # Guilds from Silva et al. (2015)
-
-```
 ## Citation
 
 If you use AntClassify in your research, please cite the following references:
@@ -138,4 +124,5 @@ Delabie, J. H. C., Agosti, D., & Nascimento, I. C. (2000). Litter ant communitie
 
 Additionally, if you use the package itself, please cite:
 
-Gonçalves, D. C. O., et al. (2026). AntClassify: An R package for ant community analysis (Version 0.2.3) [Computer software].
+Gonçalves, D. C. O., et al. (2026). AntClassify: An R package for ant community analysis (Version 0.1.0) [Computer software].
+https://github.com/cogdebora/AntClassify
