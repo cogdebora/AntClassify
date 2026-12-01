@@ -1,14 +1,15 @@
-^trabalho\.Rproj$
+^.*\.Rproj$
 ^\.Rproj\.user$
-^IMPLEMENTATION_NOTES_BLOCO4\.md$
-^REBUILD_REQUIRED\.txt$
-^data-raw$
-^generic_db_exported\.csv$
-^generic_db_internal\.csv$
-^AntClassify_0[.]2[.]3_bloco4_patch(/|$)
-^AntClassify_0[.]2[.]3_bloco4_patch$
-^AntClassify_0[.]2[.]3_bloco4_patch_correcao_teste[.]zip$
-^auditoria_.*\.csv$
-^diagnostico_.*\.csv$
-^backups_.*$
-^\.generic_db\.csv\.backup.*$
+^\.Rhistory$
+^\.git$
+^tests/testthat/Rplot.*\.png$
+^Meta$
+^doc$
+^.*\.tar\.gz$
+^.*\.Rcheck$
+^cran-comments\.md$
+^LICENSE\.md$
+^AntClassify Revisao$
+^AntClassify Revisao/.*$
+^\.github$
+^README\.Rmd$
