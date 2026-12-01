@@ -1,9 +1,15 @@
-Package: AntClassify
 Type: Package
+Package: AntClassify
 Title: Functional Guilds, Invasion Status, Endemism, and Rarity of Ants
 Version: 0.3.0
-Date: 2026-09-03
-Authors@R: c(person(given = "Débora C. O.", family = "Gonçalves", role = c("aut", "cre"), email = "debora_cog@outlook.com"), person(given = "Nathalia S.", family = "Silva", role = "aut"), person(given = "Rony P. S.", family = "Almeida", role = "aut"), person(given = "Lívia P.", family = "Prado", role = "aut"), person(given = "Maria S. C.", family = "Morini", role = "aut"))
+Date: 2026-12-01
+Authors@R: c(
+    person("Débora C. O.", "Gonçalves", , "debora_cog@outlook.com", role = c("aut", "cre")),
+    person("Nathalia S.", "Silva", role = "aut"),
+    person("Rony P. S.", "Almeida", role = "aut"),
+    person("Lívia P.", "Prado", role = "aut"),
+    person("Maria S. C.", "Morini", role = "aut")
+  )
 Description: Provides functions for the analysis of ant communities,
     aiming to standardize workflows in myrmecology. The package automates
     the assignment of species to functional guilds based on trophic
@@ -16,22 +22,37 @@ Description: Provides functions for the analysis of ant communities,
     includes routines to flag exotic species in Brazil (Wong et al., 2023
     <doi:10.1016/j.cub.2022.12.020>; Vieira, 2025, unpublished master's
     thesis), identify endemic species (Silva et al., 2025
-    <doi:10.37885/250920259>), and classify species rarity and rarity forms
-    of the Atlantic Forest (Silva et al., 2024
+    <doi:10.37885/250920259>), and classify species rarity and rarity
+    forms of the Atlantic Forest (Silva et al., 2024
     <doi:10.1016/j.biocon.2024.110640>). The package reduces manual effort
     and improves reproducibility, supporting research and biodiversity
     management of Neotropical ant communities.
 License: MIT + file LICENSE
 URL: https://github.com/cogdebora/AntClassify
 BugReports: https://github.com/cogdebora/AntClassify/issues
+Depends: 
+    R (>= 3.5)
+Imports: 
+    curl,
+    dplyr,
+    ggplot2,
+    jsonlite,
+    magrittr,
+    rlang,
+    scales,
+    stats,
+    stringr
+Suggests: 
+    knitr,
+    rgbif,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: 
+    knitr
+Config/testthat/edition: 3
 Encoding: UTF-8
+Language: en-US
 LazyData: true
+NeedsCompilation: no
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
-Depends: R (>= 3.5)
-Imports: dplyr, ggplot2, jsonlite, magrittr, rlang, scales, stats,
-        stringr, curl
-Suggests: rgbif, knitr, rmarkdown, testthat (>= 3.0.0)
-VignetteBuilder: knitr
-Config/testthat/edition: 3
-NeedsCompilation: no
