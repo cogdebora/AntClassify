@@ -13,3 +13,4 @@
 ^AntClassify Revisao/.*$
 ^\.github$
 ^README\.Rmd$
+^data-raw$
