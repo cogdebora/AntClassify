@@ -1,3 +1,11 @@
+# AntClassify 0.3.1
+
+* `validate_species_names()` now records the GBIF backbone UUID and DOI
+  as attributes (`gbif_backbone_uuid`, `gbif_backbone_doi`) in addition
+  to `gbif_access_date` and `rgbif_version`, fully addressing reviewer
+  comment 7c on reproducibility.
+* Added `covr`-based coverage report (see `coverage/index.html`).
+
 # AntClassify 0.3.0
 
 ## Breaking changes

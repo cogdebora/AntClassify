@@ -172,9 +172,10 @@ validate_species_names <- function(comm, verbose = TRUE, delay = 0.5,
 
   attr(comm, "gbif_changes")     <- changes
   attr(comm, "gbif_access_date") <- Sys.Date()
+  attr(comm, "gbif_backbone_uuid") <- "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c"
+  attr(comm, "gbif_backbone_doi") <- "10.15468/39omei"
   # Record GBIF taxonomic metadata for reproducibility
   # (no network call: uses the rgbif package version installed at run time)
-  attr(comm, "gbif_access_date") <- Sys.Date()
   if (requireNamespace("rgbif", quietly = TRUE)) {
     attr(comm, "rgbif_version") <- as.character(utils::packageVersion("rgbif"))
   } else {
