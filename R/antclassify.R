@@ -71,5 +71,14 @@ antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, dela
   if (verbose) message("AntClassify finished successfully")
   if (verbose) message("*************************************************")
 
+  # propagate_gbif_metadata: copy GBIF metadata attrs from guilds to results
+  if (!is.null(results$guilds$table)) {
+    for (.a in c("gbif_access_date", "gbif_backbone_uuid",
+                  "gbif_backbone_doi", "rgbif_version")) {
+      .v <- attr(results$guilds$table, .a)
+      if (!is.null(.v)) attr(results, .a) <- .v
+    }
+  }
+
   return(invisible(results))
 }

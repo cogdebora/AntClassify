@@ -866,6 +866,13 @@ assign_guild_ants <- function(
   # Return results
   # ---------------------------------------------------------
 
+  # propagate_gbif_metadata: copy GBIF metadata attrs to the returned table
+  for (.a in c("gbif_access_date", "gbif_backbone_uuid",
+                "gbif_backbone_doi", "rgbif_version")) {
+    .v <- attr(comm, .a)
+    if (!is.null(.v)) attr(species_df, .a) <- .v
+  }
+
   invisible(
     list(
       table = species_df,
