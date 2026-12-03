@@ -1,0 +1,241 @@
+==================================================
+DIAGNOSTICO INICIAL - ANTCLASSIFY
+==================================================
+
+
+### 1. INFORMACOES DO PACOTE ###
+
+Package: AntClassify
+Version: 0.3.0
+Title: Functional Guilds, Invasion Status, Endemism, and Rarity of Ants
+Date: 2026-12-01
+Authors@R: c(
+person("Débora C. O.", "Gonçalves", , "debora_cog@outlook.com", role = c("aut", "cre")),
+person("Nathalia S.", "Silva", role = "aut"),
+person("Rony P. S.", "Almeida", role = "aut"),
+person("Lívia P.", "Prado", role = "aut"),
+person("Maria S. C.", "Morini", role = "aut")
+)
+Depends: R (>= 3.5)
+Imports: curl, dplyr, ggplot2, jsonlite, magrittr, rlang, scales,
+stats, stringr
+Suggests: knitr, rgbif, rmarkdown, testthat (>= 3.0.0)
+
+### 2. ESTRUTURA DE DIRETORIOS ###
+
+
+R: 11 arquivos
+  - antclassify.R
+  - antclassify_community.R
+  - assign_guild_ants.R
+  - check_endemic_atlantic_ants.R
+  - check_exotic_ants.R
+  - check_rarity_atlantic_ants.R
+  - data_documentation.R
+  - globals.R
+  - sysdata.rda
+  - utils.R
+  - validate_species_names.R 
+
+data: 9 arquivos
+  - ant_community.rda
+  - data.R
+  - delabie_db.rda
+  - endemic_db.rda
+  - exotic_db.rda
+  - generic_db.rda
+  - rarity_db.rda
+  - silva_db.rda
+  - silvestre_db.rda 
+
+tests: 4 arquivos
+  - testthat.R
+  - testthat/test-antclassify.R
+  - testthat/test-generic-db-status.R
+  - testthat/test-generic-db-status.R.backup 
+
+tests/testthat: 3 arquivos
+  - test-antclassify.R
+  - test-generic-db-status.R
+  - test-generic-db-status.R.backup 
+
+man: 10 arquivos
+  - ant_community.Rd
+  - antclassify.Rd
+  - antclassify_community.Rd
+  - assign_guild_ants.Rd
+  - check_endemic_atlantic_ants.Rd
+  - check_exotic_ants.Rd
+  - check_rarity_atlantic_ants.Rd
+  - delabie_db.Rd
+  - exotic_db.Rd
+  - validate_species_names.Rd 
+
+vignettes: 1 arquivos
+  - antclassify_workflow.Rmd 
+
+inst: 11 arquivos
+  - doc/antclassify_workflow.html
+  - doc/antclassify_workflow.R
+  - doc/antclassify_workflow.Rmd
+  - extdata/generic_db.csv
+  - extdata/wong2023_dataset1_records.csv
+  - extdata/wong2023_dataset2_regions.csv
+  - extdata/wong2023_dataset3_strata.csv
+  - extdata/wong2023_dataset4_genera.csv
+  - extdata/wong2023_exoticas_brasil_derived.csv
+  - REFERENCES
+  - WORDLIST 
+
+### 3. FUNCOES DO PACOTE ###
+
+
+Arquivo: antclassify.R 
+  Linha 30: antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5, ask = TRUE, preferred_guilds = NULL) {
+
+Arquivo: antclassify_community.R 
+  Linha 44: antclassify_community <- function(comm, guild_col = "antclassify_guild", ask = FALSE, validate = FALSE, delay = 0.5, ...) {
+  Linha 74:   process_site <- function(i) {
+
+Arquivo: assign_guild_ants.R 
+  Linha 23: assign_guild_ants <- function(
+  Linha 704:   create_plot <- function(
+
+Arquivo: check_endemic_atlantic_ants.R 
+  Linha 19: check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
+
+Arquivo: check_exotic_ants.R 
+  Linha 19: check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("status", "species"),
+
+Arquivo: check_rarity_atlantic_ants.R 
+  Linha 19: check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
+
+Arquivo: data_documentation.R 
+
+Arquivo: globals.R 
+
+Arquivo: utils.R 
+
+Arquivo: validate_species_names.R 
+  Linha 43: validate_species_names <- function(comm, verbose = TRUE, delay = 0.5,
+
+### 4. BANCOS DE DADOS EXPORTADOS ###
+
+
+Arquivo: ant_community.rda 
+  Objeto: ant_community 
+  Classe: data.frame 
+  Linhas: 3 
+  Colunas: 6 
+  Nomes: Atta sexdens, Camponotus atriceps, Pheidole megacephala, Wasmannia auropunctata, Solenopsis saevissima, Nylanderia fulva 
+
+Arquivo: delabie_db.rda 
+  Objeto: delabie_db 
+  Classe: data.frame 
+  Linhas: 27 
+  Colunas: 2 
+  Nomes: target, guild 
+
+Arquivo: endemic_db.rda 
+  Objeto: endemic_db 
+  Classe: data.frame 
+  Linhas: 49 
+  Colunas: 2 
+  Nomes: species, status 
+
+Arquivo: exotic_db.rda 
+  Objeto: exotic_db 
+  Classe: data.frame 
+  Linhas: 25 
+  Colunas: 3 
+  Nomes: species, source, native_in_some_brazil_regions 
+
+Arquivo: generic_db.rda 
+  Objeto: generic_db 
+  Classe: data.frame 
+  Linhas: 48 
+  Colunas: 5 
+  Nomes: target, guild, guild_status, guild_notes, foraging_strategy 
+
+Arquivo: rarity_db.rda 
+  Objeto: rarity_db 
+  Classe: data.frame 
+  Linhas: 120 
+  Colunas: 3 
+  Nomes: species, assessed, rarity_form 
+
+Arquivo: silva_db.rda 
+  Objeto: silva_db 
+  Classe: data.frame 
+  Linhas: 58 
+  Colunas: 2 
+  Nomes: target, guild 
+
+Arquivo: silvestre_db.rda 
+  Objeto: silvestre_db 
+  Classe: data.frame 
+  Linhas: 66 
+  Colunas: 2 
+  Nomes: target, guild 
+
+### 5. BANCO INTERNO SYSDATA ###
+
+
+Objeto: delabie_db 
+Classe: data.frame 
+Linhas: 27 
+Colunas: 2 
+Variaveis: target, guild 
+
+Objeto: exotic_db 
+Classe: data.frame 
+Linhas: 25 
+Colunas: 3 
+Variaveis: species, source, native_in_some_brazil_regions 
+
+Objeto: generic_db 
+Classe: data.frame 
+Linhas: 48 
+Colunas: 5 
+Variaveis: target, guild, guild_status, guild_notes, foraging_strategy 
+
+Objeto: rarity_db 
+Classe: data.frame 
+Linhas: 120 
+Colunas: 3 
+Variaveis: species, assessed, rarity_form 
+
+Objeto: silva_db 
+Classe: data.frame 
+Linhas: 58 
+Colunas: 2 
+Variaveis: target, guild 
+
+Objeto: silvestre_db 
+Classe: data.frame 
+Linhas: 66 
+Colunas: 2 
+Variaveis: target, guild 
+
+### 6. ARQUIVOS DE TESTE ###
+
+testthat.R
+testthat/test-antclassify.R
+testthat/test-generic-db-status.R
+testthat/test-generic-db-status.R.backup
+
+### 7. DOCUMENTACAO ###
+
+Total de arquivos Rd: 10 
+ant_community.Rd
+antclassify.Rd
+antclassify_community.Rd
+assign_guild_ants.Rd
+check_endemic_atlantic_ants.Rd
+check_exotic_ants.Rd
+check_rarity_atlantic_ants.Rd
+delabie_db.Rd
+exotic_db.Rd
+validate_species_names.Rd
+
+### FIM DO DIAGNOSTICO ###

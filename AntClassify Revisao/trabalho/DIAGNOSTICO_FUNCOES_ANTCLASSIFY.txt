@@ -1,0 +1,2320 @@
+================================================
+ANTCLASSIFY 0.3.0 - INSPECAO DAS FUNCOES
+================================================
+
+
+================================================
+ARQUIVO: R/antclassify.R 
+================================================
+
+   1 | #' AntClassify Full Ecological Pipeline
+   2 | #'
+   3 | #' Runs all ecological classification functions of the package.
+   4 | #'
+   5 | #' @param comm Community matrix (samples x species). Species names as columns, samples as rows.
+   6 | #' @param verbose Logical; if TRUE, displays progress messages.
+   7 | #' @param plot Logical; if TRUE, displays guild proportion plots (passed to assign_guild_ants).
+   8 | #' @param validate Logical; if TRUE, validates species names using GBIF.
+   9 | #' @param delay Numeric; seconds between API calls (if validate = TRUE).
+  10 | #' @param ask Logical; if TRUE (default), allows interactive resolution of ambiguous guild classifications in \code{assign_guild_ants}. Set to FALSE for non-interactive use.
+  11 | #' @param preferred_guilds Optional named list to specify preferred guilds for genera with multiple options. Passed to \code{assign_guild_ants}; see \code{?assign_guild_ants} for details.
+  12 | #' @return A list containing results from all analyses (guilds, exotic, endemic, rarity).
+  13 | #' @export
+  14 | #'
+  15 | #' @examples
+  16 | #' \dontrun{
+  17 | #' # Load the built-in example dataset
+  18 | #' data(ant_community)
+  19 | #'
+  20 | #' # Run the full pipeline (validation disabled for speed)
+  21 | #' results <- antclassify(ant_community, validate = FALSE, plot = FALSE)
+  22 | #'
+  23 | #' # Inspect the results
+  24 | #' names(results)
+  25 | #' head(results$guilds$table)
+  26 | #' results$exotic$table
+  27 | #' results$endemic$table
+  28 | #' results$rarity$table
+  29 | #' }
+  30 | antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5, ask = TRUE, preferred_guilds = NULL) {
+  31 | 
+  32 |   if (verbose) message("*************************************************")
+  33 |   if (verbose) message("Starting AntClassify")
+  34 |   if (verbose) message("*************************************************")
+  35 | 
+  36 |   if (!is.data.frame(comm) && !is.matrix(comm)) {
+  37 |     stop("Error: input must be a data.frame or matrix.")
+  38 |   }
+  39 | 
+  40 |   comm <- as.data.frame(comm)
+  41 | 
+  42 |   if (!all(sapply(comm, is.numeric))) {
+  43 |     stop("Error: all columns should be numerical (species abundance).")
+  44 |   }
+  45 | 
+  46 |   results <- list()
+  47 | 
+  48 |   # Validate species names once if requested
+  49 |   if (isTRUE(validate)) {
+  50 |     if (verbose) message("\n>>> Validating species names via GBIF")
+  51 |     comm <- validate_species_names(comm, verbose = verbose, delay = delay)
+  52 |   }
+  53 | 
+  54 |   # Run guild classification (validation already handled above)
+  55 |   if (verbose) message("\n>>> Running guild classification")
+  56 |   results$guilds <- assign_guild_ants(comm, verbose = verbose, plot = plot, validate = FALSE, ask = ask, preferred_guilds = preferred_guilds)
+  57 | 
+  58 |   # Run exotic check (no additional validation)
+  59 |   if (verbose) message("\n>>> Checking exotic species")
+  60 |   results$exotic <- check_exotic_ants(comm, verbose = verbose, plot = plot, validate = FALSE)
+  61 | 
+  62 |   # Run endemic check (no additional validation)
+  63 |   if (verbose) message("\n>>> Checking Atlantic Forest endemic species")
+  64 |   results$endemic <- check_endemic_atlantic_ants(comm, verbose = verbose, plot = plot, validate = FALSE)
+  65 | 
+  66 |   # Run rarity check (no additional validation)
+  67 |   if (verbose) message("\n>>> Checking Atlantic Forest rarity patterns")
+  68 |   results$rarity <- check_rarity_atlantic_ants(comm, verbose = verbose, plot = plot, validate = FALSE)
+  69 | 
+  70 |   if (verbose) message("\n***********************************************")
+  71 |   if (verbose) message("AntClassify finished successfully")
+  72 |   if (verbose) message("*************************************************")
+  73 | 
+  74 |   return(invisible(results))
+  75 | }
+
+
+================================================
+ARQUIVO: R/antclassify_community.R 
+================================================
+
+   1 | #' @title Classify Ant Communities Across Multiple Sites
+   2 | #' @description Applies the AntClassify pipeline to each site (row) of a community matrix
+   3 | #' and returns aggregated guild abundance and richness matrices.
+   4 | #'
+   5 | #' @param comm A community matrix with sites as rows and species as columns.
+   6 | #'   Species names must match the nomenclature used in the internal databases.
+   7 | #' @param guild_col Character string giving the name of the guild column to use
+   8 | #'   for aggregation. Must be one of \code{"antclassify_guild"}, \code{"silva_guild"},
+   9 | #'   \code{"delabie_guild"}, or \code{"silvestre_guild"}. Default is
+  10 | #'   \code{"antclassify_guild"}.
+  11 | #' @param validate Logical; if TRUE, validates species names via GBIF ONCE before processing sites. Default is FALSE for reproducibility.
+  12 | #' @param delay Numeric; seconds between GBIF API calls when validate = TRUE.
+  13 | #' @param ask Logical; if TRUE, prompts for interactive resolution of ambiguous guild classifications for each site. Default is FALSE for non-interactive multi-site workflows (recommended for reproducibility).
+  14 | #' @param ... Additional arguments passed to \code{\link{assign_guild_ants}} (for
+  15 | #'   example, \code{validate}, \code{delay}). Note that \code{plot} is always set
+  16 | #'   to \code{FALSE} inside this function to avoid displaying one plot per site.
+  17 | #'
+  18 | #' @return A list with three components:
+  19 | #'   \item{by_site}{A list of length equal to \code{nrow(comm)}. Each element
+  20 | #'     contains the full output of \code{\link{assign_guild_ants}} for the
+  21 | #'     corresponding site.}
+  22 | #'   \item{guild_abundance}{A matrix of guild abundances (sites × guilds).}
+  23 | #'   \item{guild_richness}{A numeric vector of length \code{nrow(comm)} giving
+  24 | #'     the number of distinct guilds found at each site.}
+  25 | #'
+  26 | #' @export
+  27 | #'
+  28 | #' @examples
+  29 | #' # Small community matrix with two sites and six species
+  30 | #' comm <- matrix(c(5, 0, 2, 0, 1, 3,
+  31 | #'                  2, 4, 0, 2, 0, 0),
+  32 | #'                nrow = 2, byrow = TRUE,
+  33 | #'                dimnames = list(c("Site1", "Site2"),
+  34 | #'                                c("Atta sexdens", "Camponotus atriceps",
+  35 | #'                                  "Pheidole megacephala", "Wasmannia auropunctata",
+  36 | #'                                  "Solenopsis saevissima", "Nylanderia fulva")))
+  37 | #'
+  38 | #' # Run the classification (validate = FALSE to avoid GBIF calls in examples)
+  39 | #' results <- antclassify_community(comm, guild_col = "antclassify_guild",
+  40 | #'                                  validate = FALSE)
+  41 | #' results$guild_abundance
+  42 | #' results$guild_richness
+  43 | #' @export
+  44 | antclassify_community <- function(comm, guild_col = "antclassify_guild", ask = FALSE, validate = FALSE, delay = 0.5, ...) {
+  45 | 
+  46 |   # Input validation
+  47 |   if (!is.data.frame(comm) && !is.matrix(comm)) {
+  48 |     stop("'comm' must be a data frame or matrix with sites as rows and species as columns.")
+  49 |   }
+  50 | 
+  51 |   valid_guilds <- c("antclassify_guild", "silva_guild", "delabie_guild", "silvestre_guild")
+  52 |   if (!guild_col %in% valid_guilds) {
+  53 |     stop("'guild_col' must be one of: ", paste(valid_guilds, collapse = ", "))
+  54 |   }
+  55 | 
+  56 |   # Coerce to matrix to ensure consistent behavior
+  57 |   comm <- as.matrix(comm)
+  58 | 
+  59 |   # Row names
+  60 |   if (is.null(rownames(comm))) {
+  61 |     rownames(comm) <- paste0("Site_", seq_len(nrow(comm)))
+  62 |   }
+  63 | 
+  64 |   # Validate species names once before processing sites (avoids N GBIF calls)
+  65 |   if (isTRUE(validate)) {
+  66 |     comm <- as.data.frame(comm)
+  67 |     comm <- validate_species_names(comm, verbose = TRUE, delay = delay)
+  68 |     comm <- as.matrix(comm)
+  69 |   }
+  70 | 
+  71 |   n_sites <- nrow(comm)
+  72 | 
+  73 |   # Process each site
+  74 |   process_site <- function(i) {
+  75 |     site_comm <- comm[i, , drop = FALSE]
+  76 |     # Remove species absent from this site
+  77 |     present <- colSums(site_comm, na.rm = TRUE) > 0
+  78 |     site_comm <- site_comm[, present, drop = FALSE]
+  79 | 
+  80 |     if (ncol(site_comm) == 0) {
+  81 |       # Empty site -> return empty structures
+  82 |       empty_table <- data.frame(
+  83 |         species = character(),
+  84 |         abundance = numeric(),
+  85 |         antclassify_guild = character(),
+  86 |         silva_guild = character(),
+  87 |         delabie_guild = character(),
+  88 |         silvestre_guild = character(),
+  89 |         percentage = numeric(),
+  90 |         stringsAsFactors = FALSE
+  91 |       )
+  92 |       return(list(
+  93 |         result = list(table = empty_table, plots = list()),
+  94 |         guild_aggregated = data.frame(Guild = character(), abundance = numeric()),
+  95 |         richness = 0L
+  96 |       ))
+  97 |     }
+  98 | 
+  99 |     # Suppress plot printing inside assign_guild_ants
+ 100 |     result <- assign_guild_ants(site_comm, plot = FALSE, ask = ask, validate = FALSE, ...)
+ 101 |     species_table <- result$table
+ 102 | 
+ 103 |     # Aggregate by chosen guild column
+ 104 |     guild_aggregated <- stats::aggregate(
+ 105 |       species_table$abundance,
+ 106 |       by = list(Guild = species_table[[guild_col]]),
+ 107 |       FUN = sum
+ 108 |     )
+ 109 |     colnames(guild_aggregated)[2] <- "abundance"
+ 110 | 
+ 111 |     list(
+ 112 |       result = result,
+ 113 |       guild_aggregated = guild_aggregated,
+ 114 |       richness = nrow(guild_aggregated)
+ 115 |     )
+ 116 |   }
+ 117 | 
+ 118 |   site_results <- lapply(seq_len(n_sites), process_site)
+ 119 | 
+ 120 |   # Build output components
+ 121 |   by_site <- lapply(site_results, function(x) x$result)
+ 122 |   guild_richness <- vapply(site_results, function(x) x$richness, integer(1))
+ 123 | 
+ 124 |   # Gather all guild names
+ 125 |   all_guilds <- unique(unlist(
+ 126 |     lapply(site_results, function(x) x$guild_aggregated$Guild)
+ 127 |   ))
+ 128 | 
+ 129 |   # Build abundance matrix (sites x guilds)
+ 130 |   guild_abundance <- matrix(
+ 131 |     0,
+ 132 |     nrow = n_sites,
+ 133 |     ncol = length(all_guilds),
+ 134 |     dimnames = list(rownames(comm), all_guilds)
+ 135 |   )
+ 136 | 
+ 137 |   for (i in seq_len(n_sites)) {
+ 138 |     guild_data <- site_results[[i]]$guild_aggregated
+ 139 |     if (nrow(guild_data) > 0) {
+ 140 |       guild_abundance[i, guild_data$Guild] <- guild_data$abundance
+ 141 |     }
+ 142 |   }
+ 143 | 
+ 144 |   list(
+ 145 |     by_site = by_site,
+ 146 |     guild_abundance = guild_abundance,
+ 147 |     guild_richness = guild_richness
+ 148 |   )
+ 149 | }
+
+
+================================================
+ARQUIVO: R/assign_guild_ants.R 
+================================================
+
+   1 | #' @title Assign Functional Guilds for Ants
+   2 | #' @description Classifies ants into functional guilds using four different ecological databases.
+   3 | #' @param comm A community matrix where species are columns and samples are rows.
+   4 | #' @param verbose Logical; if TRUE, displays progress messages.
+   5 | #' @param plot Logical; if TRUE, displays guild proportion plots.
+   6 | #' @param validate Logical; if TRUE, validates species names using GBIF before analysis.
+   7 | #' @param delay Numeric; seconds to wait between GBIF API calls when validate = TRUE.
+   8 | #' @param ask Logical; if TRUE (default), prompts for interactive resolution of ambiguous classifications. Set to FALSE for non-interactive use (reproducible scripts, testing, vignettes).
+   9 | #' @param preferred_guilds Optional named list to specify preferred guilds for genera with multiple options (e.g., \code{list(Solenopsis = "Specialist litter or soil predators (cryptic)")}). Works with \code{ask = FALSE} for reproducible workflows. Options are validated against \code{guild_alternatives}.
+  10 | #' @importFrom dplyr group_by summarise mutate
+  11 | #' @importFrom ggplot2 ggplot aes geom_col coord_flip labs theme_classic theme element_text element_blank element_line scale_y_continuous scale_x_discrete
+  12 | #' @importFrom stringr str_split_fixed str_wrap
+  13 | #' @importFrom stats reorder
+  14 | #' @importFrom scales percent_format
+  15 | #' @importFrom magrittr %>%
+  16 | #' @importFrom rlang sym
+  17 | #' @importFrom utils head
+  18 | #' @return Invisibly returns a list with two elements:
+  19 | #'   \item{table}{A data frame with species, abundance, percentage, guild assignments from each system, and \code{antclassify_assignment_level} ("genus" or "species") indicating the taxonomic level of the assignment.}
+  20 | #'   \item{plots}{A list of four ggplot2 objects, one for each guild classification system.}
+  21 | #' @export
+  22 | 
+  23 | assign_guild_ants <- function(
+  24 |     comm,
+  25 |     verbose = TRUE,
+  26 |     plot = TRUE,
+  27 |     validate = TRUE,
+  28 |     delay = 0.5,
+  29 |     ask = TRUE,
+  30 |     preferred_guilds = NULL
+  31 | ) {
+  32 | 
+  33 |   # ---------------------------------------------------------
+  34 |   # Step 0: Validate input
+  35 |   # ---------------------------------------------------------
+  36 | 
+  37 |   if (!is.data.frame(comm) && !is.matrix(comm)) {
+  38 |     stop("Error: input must be a data.frame or matrix.")
+  39 |   }
+  40 | 
+  41 |   comm <- as.data.frame(comm)
+  42 | 
+  43 |   if (!all(sapply(comm, is.numeric))) {
+  44 |     stop("Error: all columns should be numerical (species abundance).")
+  45 |   }
+  46 | 
+  47 |   # ---------------------------------------------------------
+  48 |   # Optional validation of species names using GBIF
+  49 |   # ---------------------------------------------------------
+  50 | 
+  51 |   if (isTRUE(validate)) {
+  52 | 
+  53 |     comm <- validate_species_names(
+  54 |       comm,
+  55 |       verbose = verbose,
+  56 |       delay = delay
+  57 |     )
+  58 | 
+  59 |   }
+  60 |     if (verbose) {
+  61 |     .rbv <- attr(comm, "rgbif_version")
+  62 |     .ad  <- attr(comm, "gbif_access_date")
+  63 |     if (!is.null(.ad))  message("GBIF access date: ", .ad)
+  64 |     if (!is.null(.rbv)) message("rgbif version: ", .rbv)
+  65 |     }
+  66 | 
+  67 |   if (verbose) {
+  68 |     message("Step 1: Preparing community data...")
+  69 |   }
+  70 | 
+  71 |   # ---------------------------------------------------------
+  72 |   # Prepare community data
+  73 |   # ---------------------------------------------------------
+  74 | 
+  75 |   numeric_data <- as.data.frame(comm)
+  76 | 
+  77 |   colnames(numeric_data) <- trimws(
+  78 |     gsub("[._]", " ", colnames(numeric_data))
+  79 |   )
+  80 | 
+  81 |   # Calculate total abundance
+  82 |   total_abundance <- sum(
+  83 |     colSums(numeric_data, na.rm = TRUE)
+  84 |   )
+  85 | 
+  86 |   # Create species data frame
+  87 |   species_df <- data.frame(
+  88 |     species = colnames(numeric_data),
+  89 |     abundance = as.numeric(
+  90 |       colSums(numeric_data, na.rm = TRUE)
+  91 |     ),
+  92 |     stringsAsFactors = FALSE
+  93 |   )
+  94 | 
+  95 |   species_df$percentage <- (
+  96 |     species_df$abundance / total_abundance
+  97 |   ) * 100
+  98 | 
+  99 |   # Extract genus names
+ 100 |   genus_list <- stringr::str_split_fixed(
+ 101 |     species_df$species,
+ 102 |     pattern = " ",
+ 103 |     n = 2
+ 104 |   )[, 1]
+ 105 | 
+ 106 |   if (verbose) {
+ 107 |     message("Step 2: Matching species to functional guilds...")
+ 108 |     for (.db in c("generic_db", "silva_db", "delabie_db", "silvestre_db")) {
+ 109 |       if (exists(.db, inherits = TRUE)) {
+ 110 |         .v <- attr(get(.db, inherits = TRUE), "version")
+ 111 |         if (!is.null(.v)) message("Database (", .db, ") version: ", .v)
+ 112 |       }
+ 113 |     }
+ 114 |   }
+ 115 | 
+ 116 |   # ---------------------------------------------------------
+ 117 |   # AntClassify
+ 118 |   # ---------------------------------------------------------
+ 119 | 
+ 120 |   genus_match <- match(genus_list, generic_db$target)
+ 121 | 
+ 122 |   species_df$antclassify_guild <- generic_db$guild[genus_match]
+ 123 |   species_df$antclassify_guild_status <- generic_db$guild_status[genus_match]
+ 124 |   species_df$antclassify_guild_notes <- generic_db$guild_notes[genus_match]
+ 125 |   species_df$antclassify_foraging_strategy <- generic_db$foraging_strategy[genus_match]
+ 126 | 
+ 127 |   # Assignment level: generic_db is genus-level only, so any match is 'genus'
+ 128 |   species_df$antclassify_assignment_level <- ifelse(
+ 129 |     is.na(genus_match), NA_character_, "genus"
+ 130 |   )
+ 131 | 
+ 132 |   # ---------------------------------------------------------
+ 133 |   # AntClassify - Alternative guilds
+ 134 |   # ---------------------------------------------------------
+ 135 | 
+ 136 |   # Define alternative guilds for reviewed genera
+ 137 |   guild_alternatives <- list(
+ 138 | 
+ 139 |     Camponotus = c(
+ 140 |       "Leaf litter omnivores and scavengers (cryptic or non-cryptic)",
+ 141 |       "Generalist predators (dominant, cryptic, epigeic, or arboreal)"
+ 142 |     ),
+ 143 | 
+ 144 |     Heteroponera = c(
+ 145 |       "Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)"
+ 146 |     ),
+ 147 | 
+ 148 |     Neoponera = c(
+ 149 |       "Specialist litter or soil predators (non-cryptic)",
+ 150 |       "Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)"
+ 151 |     ),
+ 152 | 
+ 153 |     Pheidole = c(
+ 154 |       "Leaf litter omnivores and scavengers (cryptic or non-cryptic)",
+ 155 |       "Generalist predators (dominant, cryptic, epigeic, or arboreal)"
+ 156 |     ),
+ 157 | 
+ 158 |     Solenopsis = c(
+ 159 |       "Specialist litter or soil predators (cryptic)"
+ 160 |     ),
+ 161 | 
+ 162 |     Gnamptogenys = c(
+ 163 |       "Generalist predators (dominant, cryptic, epigeic, or arboreal)"
+ 164 |     )
+ 165 |   )
+ 166 | 
+ 167 |   # Assign available guild options to each species
+ 168 |   species_df$antclassify_guild_options <- I(
+ 169 |     lapply(seq_along(genus_list), function(i) {
+ 170 | 
+ 171 |       primary_guild <- species_df$antclassify_guild[i]
+ 172 |       alternatives <- guild_alternatives[[genus_list[i]]]
+ 173 | 
+ 174 |       options <- c(primary_guild, alternatives)
+ 175 | 
+ 176 |       options <- options[
+ 177 |         !is.na(options) & nzchar(options)
+ 178 |       ]
+ 179 | 
+ 180 |       unique(options)
+ 181 |     })
+ 182 |   )
+ 183 | 
+ 184 |   # Flag ambiguous genera (those with multiple available options)
+ 185 |   species_df$antclassify_guild_is_ambiguous <- vapply(
+ 186 |     species_df$antclassify_guild_options,
+ 187 |     function(opts) length(opts) > 1,
+ 188 |     logical(1)
+ 189 |   )
+ 190 | 
+ 191 |   # Apply user-specified preferred guilds
+ 192 |   if (!is.null(preferred_guilds)) {
+ 193 |     if (!is.list(preferred_guilds) || is.null(names(preferred_guilds))) {
+ 194 |       stop("'preferred_guilds' must be a named list: list(Genus = 'guild string')")
+ 195 |     }
+ 196 |     for (genus in names(preferred_guilds)) {
+ 197 |       rows <- which(genus_list == genus)
+ 198 |       if (length(rows) == 0) {
+ 199 |         warning("Genus '", genus, "' not found in community. Skipping.")
+ 200 |         next
+ 201 |       }
+ 202 |       valid <- any(vapply(
+ 203 |         species_df$antclassify_guild_options[rows],
+ 204 |         function(opts) preferred_guilds[[genus]] %in% opts,
+ 205 |         logical(1)
+ 206 |       ))
+ 207 |       if (!valid) {
+ 208 |         warning("Preferred guild '", preferred_guilds[[genus]],
+ 209 |                 "' is not an available option for genus '", genus, "'. Skipping.")
+ 210 |         next
+ 211 |       }
+ 212 |       # Note: preferred_guilds override — anexa nota para transparência
+ 213 |       default_guild_for_note <- species_df$antclassify_guild[rows]
+ 214 |       species_df$antclassify_guild[rows] <- preferred_guilds[[genus]]
+ 215 |       species_df$antclassify_guild_notes[rows] <- paste0(
+ 216 |         ifelse(is.na(species_df$antclassify_guild_notes[rows]), "",
+ 217 |                paste0(species_df$antclassify_guild_notes[rows], " ")),
+ 218 |         "[User override via preferred_guilds; default was: ",
+ 219 |         default_guild_for_note[1], "]"
+ 220 |       )
+ 221 |       if (verbose) message("Applied preferred guild for ", genus, ": ",
+ 222 |                            preferred_guilds[[genus]])
+ 223 |     }
+ 224 |   }
+ 225 | 
+ 226 |   # ---------------------------------------------------------
+ 227 |   # ---------------------------------------------------------
+ 228 |   # Silva et al. (2015)
+ 229 |   # ---------------------------------------------------------
+ 230 | 
+ 231 |   species_df$silva_guild <- silva_db$guild[
+ 232 |     match(
+ 233 |       species_df$species,
+ 234 |       silva_db$target
+ 235 |     )
+ 236 |   ]
+ 237 | 
+ 238 |   # Genus-level fallback
+ 239 |   species_df$silva_guild[
+ 240 |     is.na(species_df$silva_guild)
+ 241 |   ] <- silva_db$guild[
+ 242 |     match(
+ 243 |       genus_list[is.na(species_df$silva_guild)],
+ 244 |       silva_db$target
+ 245 |     )
+ 246 |   ]
+ 247 | 
+ 248 |   # ---------------------------------------------------------
+ 249 |   # Delabie et al. (2000)
+ 250 |   # ---------------------------------------------------------
+ 251 | 
+ 252 |   species_df$delabie_guild <- delabie_db$guild[
+ 253 |     match(
+ 254 |       genus_list,
+ 255 |       delabie_db$target
+ 256 |     )
+ 257 |   ]
+ 258 | 
+ 259 |   # ---------------------------------------------------------
+ 260 |   # Delabie et al. (2000)
+ 261 |   # Interactive resolution of ambiguous classifications
+ 262 |   # ---------------------------------------------------------
+ 263 | 
+ 264 |   ambiguous_delabie <- list(
+ 265 | 
+ 266 |     Solenopsis = c(
+ 267 |       "Guild 1 - Litter omnivores and scavengers",
+ 268 |       "Guild 8B - Soil/litter omnivores"
+ 269 |     ),
+ 270 | 
+ 271 |     Octostruma = c(
+ 272 |       "Guild 1 - Litter omnivores and scavengers",
+ 273 |       "Guild 2 - Litter specialist predators"
+ 274 |     ),
+ 275 | 
+ 276 |     Tranopelta = c(
+ 277 |       "Guild 5 - Soil cryptic predators",
+ 278 |       "Guild 6 - Subterranean mealybug-dependent"
+ 279 |     ),
+ 280 | 
+ 281 |     Gnamptogenys = c(
+ 282 |       "Guild 2 - Litter specialist predators",
+ 283 |       "Guild 3 - Litter generalist predators"
+ 284 |     )
+ 285 |   )
+ 286 | 
+ 287 |   # Store alternative classifications
+ 288 |   species_df$delabie_guild_candidates <- NA_character_
+ 289 | 
+ 290 |   # Identify ambiguous genera present in the dataset
+ 291 |   present_ambiguous_delabie <- unique(
+ 292 |     genus_list[
+ 293 |       genus_list %in% names(ambiguous_delabie)
+ 294 |     ]
+ 295 |   )
+ 296 | 
+ 297 |   # ---------------------------------------------------------
+ 298 |   # Inform the user and ask for classification choices
+ 299 |   # ---------------------------------------------------------
+ 300 | 
+ 301 |   if (length(present_ambiguous_delabie) > 0) {
+ 302 | 
+ 303 |     if (verbose && isTRUE(ask)) {
+ 304 | 
+ 305 |       message(
+ 306 |         "\n=================================================="
+ 307 |       )
+ 308 | 
+ 309 |       message(
+ 310 |         "AMBIGUOUS CLASSIFICATIONS - DELABIE ET AL. (2000)"
+ 311 |       )
+ 312 | 
+ 313 |       message(
+ 314 |         "=================================================="
+ 315 |       )
+ 316 | 
+ 317 |       message(
+ 318 |         "\nSome genera have more than one possible functional guild."
+ 319 |       )
+ 320 | 
+ 321 |       message(
+ 322 |         "Please select the classification you want to use."
+ 323 |       )
+ 324 | 
+ 325 |       message(
+ 326 |         "\nThe plots will only be generated after these selections."
+ 327 |       )
+ 328 | 
+ 329 |     }
+ 330 | 
+ 331 |     # Process each ambiguous genus
+ 332 |     for (genus in present_ambiguous_delabie) {
+ 333 | 
+ 334 |       candidates <- ambiguous_delabie[[genus]]
+ 335 | 
+ 336 |       affected_species <- species_df$species[
+ 337 |         genus_list == genus
+ 338 |       ]
+ 339 | 
+ 340 |       if (verbose) {
+ 341 | 
+ 342 |         message("\n------------------------------------------")
+ 343 | 
+ 344 |         message("Genus: ", genus)
+ 345 | 
+ 346 |         message(
+ 347 |           "Affected taxa: ",
+ 348 |           paste(
+ 349 |             affected_species,
+ 350 |             collapse = ", "
+ 351 |           )
+ 352 |         )
+ 353 | 
+ 354 |         message("\nPossible classifications:")
+ 355 | 
+ 356 |         for (j in seq_along(candidates)) {
+ 357 | 
+ 358 |           message(
+ 359 |             j,
+ 360 |             " - ",
+ 361 |             candidates[j]
+ 362 |           )
+ 363 | 
+ 364 |         }
+ 365 | 
+ 366 |       }
+ 367 | 
+ 368 |       # Ask the user to choose only in interactive sessions.
+ 369 |       # In automated checks, preserve the ambiguity.
+ 370 |       if (isTRUE(ask) && interactive() && !("testthat" %in% loadedNamespaces() && testthat::is_testing())) {
+ 371 |         selection <- utils::menu(
+ 372 |           candidates,
+ 373 |           title = paste(
+ 374 |             "\nChoose the guild for",
+ 375 |             genus
+ 376 |           )
+ 377 |         )
+ 378 |       } else {
+ 379 |         selection <- 0L
+ 380 |       }
+ 381 | 
+ 382 |       # -----------------------------------------------------
+ 383 |       # User selected a classification
+ 384 |       # -----------------------------------------------------
+ 385 | 
+ 386 |       if (selection > 0) {
+ 387 | 
+ 388 |         selected_guild <- candidates[selection]
+ 389 | 
+ 390 |         species_df$delabie_guild[
+ 391 |           genus_list == genus
+ 392 |         ] <- selected_guild
+ 393 | 
+ 394 |         species_df$delabie_guild_candidates[
+ 395 |           genus_list == genus
+ 396 |         ] <- paste(
+ 397 |           candidates,
+ 398 |           collapse = " | "
+ 399 |         )
+ 400 | 
+ 401 |         if (verbose) {
+ 402 | 
+ 403 |           message(
+ 404 |             "\nSelected classification for ",
+ 405 |             genus,
+ 406 |             ": ",
+ 407 |             selected_guild
+ 408 |           )
+ 409 | 
+ 410 |         }
+ 411 | 
+ 412 |       } else {
+ 413 | 
+ 414 |         # ---------------------------------------------------
+ 415 |         # User did not select a classification
+ 416 |         # ---------------------------------------------------
+ 417 | 
+ 418 |         species_df$delabie_guild[
+ 419 |           genus_list == genus
+ 420 |         ] <- paste0(
+ 421 |           "Ambiguous classification: ",
+ 422 |           genus
+ 423 |         )
+ 424 | 
+ 425 |         species_df$delabie_guild_candidates[
+ 426 |           genus_list == genus
+ 427 |         ] <- paste(
+ 428 |           candidates,
+ 429 |           collapse = " | "
+ 430 |         )
+ 431 | 
+ 432 |         if (verbose) {
+ 433 | 
+ 434 |           message(
+ 435 |               "  ", genus, " kept as 'Ambiguous classification' (interactive disabled)."
+ 436 |           )
+ 437 | 
+ 438 |         }
+ 439 | 
+ 440 |       }
+ 441 | 
+ 442 |     }
+ 443 | 
+ 444 |   }
+ 445 |   # ---------------------------------------------------------
+ 446 |   # AntClassify - Interactive resolution of alternative guilds
+ 447 |   # ---------------------------------------------------------
+ 448 | 
+ 449 |   if (isTRUE(ask) && interactive() && !("testthat" %in% loadedNamespaces() && testthat::is_testing())) {
+ 450 | 
+ 451 |     genera_with_alternatives <- unique(
+ 452 |       genus_list[
+ 453 |         vapply(
+ 454 |           species_df$antclassify_guild_options,
+ 455 |           length,
+ 456 |           integer(1)
+ 457 |         ) > 1
+ 458 |       ]
+ 459 |     )
+ 460 | 
+ 461 |     for (genus in genera_with_alternatives) {
+ 462 | 
+ 463 |       affected_species <- species_df$species[
+ 464 |         genus_list == genus
+ 465 |       ]
+ 466 | 
+ 467 |       species_index <- which(genus_list == genus)
+ 468 | 
+ 469 |       candidates <- species_df$antclassify_guild_options[
+ 470 |         species_index[1]
+ 471 |       ][[1]]
+ 472 | 
+ 473 |       message("\n------------------------------------------")
+ 474 |       message("AntClassify - Genus: ", genus)
+ 475 | 
+ 476 |       message(
+ 477 |         "Affected taxa: ",
+ 478 |         paste(affected_species, collapse = ", ")
+ 479 |       )
+ 480 | 
+ 481 |       message("\nAvailable functional guilds:")
+ 482 | 
+ 483 |       selection <- utils::menu(
+ 484 |         candidates,
+ 485 |         title = paste("Choose the functional guild for", genus)
+ 486 |       )
+ 487 | 
+ 488 |       if (selection > 0) {
+ 489 | 
+ 490 |         selected_guild <- candidates[selection]
+ 491 | 
+ 492 |         species_df$antclassify_guild[
+ 493 |           genus_list == genus
+ 494 |         ] <- selected_guild
+ 495 | 
+ 496 |         message(
+ 497 |           "Selected functional guild: ",
+ 498 |           selected_guild
+ 499 |         )
+ 500 | 
+ 501 |       } else {
+ 502 | 
+ 503 |         message(
+ 504 |           "No selection made. The primary classification will be retained."
+ 505 |         )
+ 506 | 
+ 507 |       }
+ 508 | 
+ 509 |     }
+ 510 | 
+ 511 |   }
+ 512 |   # ---------------------------------------------------------
+ 513 |   # Silvestre et al. (2003)
+ 514 |   # ---------------------------------------------------------
+ 515 | 
+ 516 |   # Species-level classification has priority
+ 517 |   species_df$silvestre_guild <- silvestre_db$guild[
+ 518 |     match(
+ 519 |       species_df$species,
+ 520 |       silvestre_db$target
+ 521 |     )
+ 522 |   ]
+ 523 | 
+ 524 |   # Store alternative guilds for ambiguous genera
+ 525 |   species_df$silvestre_guild_candidates <- NA_character_
+ 526 | 
+ 527 |   # Genera with more than one classification supported
+ 528 |   # by Silvestre et al. (2003)
+ 529 | 
+ 530 |   ambiguous_silvestre <- list(
+ 531 | 
+ 532 |     Camponotus = c(
+ 533 |       "Soil and vegetation opportunists",
+ 534 |       "Generalist patrolling Camponotines"
+ 535 |     ),
+ 536 | 
+ 537 |     Crematogaster = c(
+ 538 |       "Dominant soil omnivores",
+ 539 |       "Small arboreal species with massive recruitment"
+ 540 |     ),
+ 541 | 
+ 542 |     Trachymyrmex = c(
+ 543 |       "Large-colony leaf-cutting ants (Attines)",
+ 544 |       "Cryptic fungus-growing ants (Attines)"
+ 545 |     )
+ 546 | 
+ 547 |   )
+ 548 | 
+ 549 |   # Identify records without species-level classification
+ 550 |   missing_silvestre <- is.na(
+ 551 |     species_df$silvestre_guild
+ 552 |   )
+ 553 | 
+ 554 |   # Process genus-level classifications
+ 555 |   for (i in which(missing_silvestre)) {
+ 556 | 
+ 557 |     genus <- genus_list[i]
+ 558 | 
+ 559 |     # Check if genus has multiple possible classifications
+ 560 |     if (genus %in% names(ambiguous_silvestre)) {
+ 561 | 
+ 562 |       candidates <- ambiguous_silvestre[[genus]]
+ 563 | 
+ 564 |       # Store possible classifications
+ 565 |       species_df$silvestre_guild_candidates[i] <- paste(
+ 566 |         candidates,
+ 567 |         collapse = " | "
+ 568 |       )
+ 569 | 
+ 570 |       # Assign ambiguous category
+ 571 |       species_df$silvestre_guild[i] <- paste0(
+ 572 |         "Ambiguous classification: ",
+ 573 |         genus
+ 574 |       )
+ 575 | 
+ 576 |     } else {
+ 577 | 
+ 578 |       # Standard genus-level fallback
+ 579 |       species_df$silvestre_guild[i] <- silvestre_db$guild[
+ 580 |         match(
+ 581 |           genus,
+ 582 |           silvestre_db$target
+ 583 |         )
+ 584 |       ]
+ 585 | 
+ 586 |     }
+ 587 | 
+ 588 |   }
+ 589 | 
+ 590 |   # ---------------------------------------------------------
+ 591 |   # Replace NA with "Unidentified Guild"
+ 592 |   # ---------------------------------------------------------
+ 593 | 
+ 594 |   # Preserve NA in AntClassify when the genus is DataDeficient.
+ 595 |   # Missing values in the comparison databases are still labelled
+ 596 |   # as "Unidentified Guild" for compatibility with their outputs.
+ 597 |   guild_cols <- c(
+ 598 |     "silva_guild",
+ 599 |     "delabie_guild",
+ 600 |     "silvestre_guild"
+ 601 |   )
+ 602 | 
+ 603 |   species_df[guild_cols] <- lapply(
+ 604 |     species_df[guild_cols],
+ 605 |     function(x) {
+ 606 | 
+ 607 |       ifelse(
+ 608 |         is.na(x),
+ 609 |         "Unidentified Guild",
+ 610 |         x
+ 611 |       )
+ 612 | 
+ 613 |     }
+ 614 |   )
+ 615 | 
+ 616 |   # ---------------------------------------------------------
+ 617 |   # Replace missing alternative classifications
+ 618 |   # ---------------------------------------------------------
+ 619 | 
+ 620 |   species_df$silvestre_guild_candidates[
+ 621 |     is.na(species_df$silvestre_guild_candidates)
+ 622 |   ] <- "No alternative classification"
+ 623 | 
+ 624 |   species_df$delabie_guild_candidates[
+ 625 |     is.na(species_df$delabie_guild_candidates)
+ 626 |   ] <- "No alternative classification"
+ 627 | 
+ 628 |   # ---------------------------------------------------------
+ 629 |   # Inform user about ambiguous Silvestre classifications
+ 630 |   # ---------------------------------------------------------
+ 631 | 
+ 632 |   ambiguous_records <- species_df[
+ 633 |     grepl(
+ 634 |       "^Ambiguous classification:",
+ 635 |       species_df$silvestre_guild
+ 636 |     ),
+ 637 |   ]
+ 638 | 
+ 639 |   if (verbose && nrow(ambiguous_records) > 0) {
+ 640 | 
+ 641 |     message(
+ 642 |       "\nWARNING: Ambiguous functional guild classification detected."
+ 643 |     )
+ 644 | 
+ 645 |     message(
+ 646 |       "\nSome taxa could not be assigned to a single functional guild according to Silvestre et al. (2003)."
+ 647 |     )
+ 648 | 
+ 649 |     message(
+ 650 |       "\nThis ambiguity occurs because the original classification associates different species within the same genus with different functional guilds, reflecting differences in their ecological habits, foraging behavior, nesting strategies, and habitat use."
+ 651 |     )
+ 652 | 
+ 653 |     message(
+ 654 |       "\nBecause identification was available only at the genus level, it was not possible to determine which guild best represents the taxa in the dataset."
+ 655 |     )
+ 656 | 
+ 657 |     message(
+ 658 |       "\nThe taxa were therefore assigned to an 'Ambiguous classification' category, and the possible guilds were recorded in the results table. Abundance was not duplicated."
+ 659 |     )
+ 660 | 
+ 661 |     message(
+ 662 |       "\nAffected taxa and possible classifications:"
+ 663 |     )
+ 664 | 
+ 665 |     print(
+ 666 |       ambiguous_records[
+ 667 |         ,
+ 668 |         c(
+ 669 |           "species",
+ 670 |           "abundance",
+ 671 |           "silvestre_guild",
+ 672 |           "silvestre_guild_candidates"
+ 673 |         )
+ 674 |       ]
+ 675 |     )
+ 676 | 
+ 677 |   }
+ 678 | 
+ 679 |   # ---------------------------------------------------------
+ 680 |   # Show results
+ 681 |   # ---------------------------------------------------------
+ 682 | 
+ 683 |   if (verbose) {
+ 684 | 
+ 685 |     message(
+ 686 |       "\nGuild classification results (first 6 rows):"
+ 687 |     )
+ 688 | 
+ 689 |     print(
+ 690 |       utils::head(species_df)
+ 691 |     )
+ 692 | 
+ 693 |   }
+ 694 | 
+ 695 |   # ---------------------------------------------------------
+ 696 |   # Step 3: Generate plots
+ 697 |   # ---------------------------------------------------------
+ 698 | 
+ 699 |   if (verbose) {
+ 700 |     message("Step 3: Generating plots...")
+ 701 |   }
+ 702 | 
+ 703 |   # Internal function to create plots
+ 704 |   create_plot <- function(
+ 705 |     data,
+ 706 |     guild_col,
+ 707 |     title_text
+ 708 |   ) {
+ 709 | 
+ 710 |     # Exclude unassigned taxa (e.g., DataDeficient) from guild proportions.
+ 711 |     # Their status and notes remain available in the returned table.
+ 712 |     keep <- !is.na(data[[guild_col]]) & nzchar(as.character(data[[guild_col]]))
+ 713 |     data <- data[keep, , drop = FALSE]
+ 714 | 
+ 715 |     if (nrow(data) == 0) {
+ 716 |       return(ggplot2::ggplot() + ggplot2::labs(
+ 717 |         title = title_text,
+ 718 |         subtitle = "No taxa with an assigned guild",
+ 719 |         x = "Functional Guild",
+ 720 |         y = "Proportion"
+ 721 |       ) + ggplot2::theme_classic())
+ 722 |     }
+ 723 | 
+ 724 |     plot_data <- data %>%
+ 725 |       dplyr::group_by(
+ 726 |         !!rlang::sym(guild_col)
+ 727 |       ) %>%
+ 728 |       dplyr::summarise(
+ 729 |         total = sum(abundance),
+ 730 |         .groups = "drop"
+ 731 |       ) %>%
+ 732 |       dplyr::mutate(
+ 733 |         prop = total / sum(total)
+ 734 |       )
+ 735 | 
+ 736 |     ggplot2::ggplot(
+ 737 |       plot_data,
+ 738 |       ggplot2::aes(
+ 739 |         x = stats::reorder(
+ 740 |           !!rlang::sym(guild_col),
+ 741 |           prop
+ 742 |         ),
+ 743 |         y = prop,
+ 744 |         fill = !!rlang::sym(guild_col)
+ 745 |       )
+ 746 |     ) +
+ 747 | 
+ 748 |       ggplot2::geom_col(
+ 749 |         color = "black",
+ 750 |         width = 0.7
+ 751 |       ) +
+ 752 | 
+ 753 |       ggplot2::coord_flip() +
+ 754 | 
+ 755 |       ggplot2::scale_y_continuous(
+ 756 |         labels = scales::percent_format(
+ 757 |           accuracy = 1
+ 758 |         )
+ 759 |       ) +
+ 760 | 
+ 761 |       ggplot2::scale_x_discrete(
+ 762 |         labels = function(x) {
+ 763 |           stringr::str_wrap(
+ 764 |             x,
+ 765 |             width = 45
+ 766 |           )
+ 767 |         }
+ 768 |       ) +
+ 769 | 
+ 770 |       ggplot2::labs(
+ 771 |         title = title_text,
+ 772 |         x = "Functional Guild",
+ 773 |         y = "Proportion"
+ 774 |       ) +
+ 775 | 
+ 776 |       ggplot2::theme_classic() +
+ 777 | 
+ 778 |       ggplot2::theme(
+ 779 |         legend.position = "none",
+ 780 | 
+ 781 |         axis.text.y = ggplot2::element_text(
+ 782 |           size = 9
+ 783 |         ),
+ 784 | 
+ 785 |         axis.text.x = ggplot2::element_text(
+ 786 |           size = 9
+ 787 |         ),
+ 788 | 
+ 789 |         axis.title = ggplot2::element_text(
+ 790 |           size = 11
+ 791 |         ),
+ 792 | 
+ 793 |         plot.title = ggplot2::element_text(
+ 794 |           hjust = 0.5,
+ 795 |           size = 12,
+ 796 |           face = "bold"
+ 797 |         ),
+ 798 | 
+ 799 |         panel.grid = ggplot2::element_blank(),
+ 800 | 
+ 801 |         axis.line = ggplot2::element_line(
+ 802 |           color = "black"
+ 803 |         )
+ 804 |       )
+ 805 | 
+ 806 |   }
+ 807 | 
+ 808 |   # ---------------------------------------------------------
+ 809 |   # Generate plots for each classification system
+ 810 |   # ---------------------------------------------------------
+ 811 | 
+ 812 |   p1 <- create_plot(
+ 813 |     species_df,
+ 814 |     "antclassify_guild",
+ 815 |     "Functional Guilds - AntClassify"
+ 816 |   )
+ 817 | 
+ 818 |   p2 <- create_plot(
+ 819 |     species_df,
+ 820 |     "silva_guild",
+ 821 |     "Functional Guilds - Silva et al. (2015)"
+ 822 |   )
+ 823 | 
+ 824 |   p3 <- create_plot(
+ 825 |     species_df,
+ 826 |     "delabie_guild",
+ 827 |     "Functional Guilds - Delabie et al. (2000)"
+ 828 |   )
+ 829 | 
+ 830 |   p4 <- create_plot(
+ 831 |     species_df,
+ 832 |     "silvestre_guild",
+ 833 |     "Functional Guilds - Silvestre et al. (2003)"
+ 834 |   )
+ 835 | 
+ 836 |   # ---------------------------------------------------------
+ 837 |   # Print plots if requested
+ 838 |   # ---------------------------------------------------------
+ 839 | 
+ 840 |   if (plot) {
+ 841 | 
+ 842 |     print(p1)
+ 843 |     print(p2)
+ 844 |     print(p3)
+ 845 |     print(p4)
+ 846 | 
+ 847 |   }
+ 848 | 
+ 849 |   # ---------------------------------------------------------
+ 850 |   # References
+ 851 |   # ---------------------------------------------------------
+ 852 | 
+ 853 |   if (verbose) {
+ 854 | 
+ 855 |     message(
+ 856 |       "\nGuild classification sources: Delabie et al. (2000), ",
+ 857 |       "Silvestre et al. (2003),\n",
+ 858 |       "Silva et al. (2015), and AntClassify internal database.\n",
+ 859 |       "Full citations are available in the package documentation: ",
+ 860 |       "?assign_guild_ants\n"
+ 861 |     )
+ 862 | 
+ 863 |   }
+ 864 | 
+ 865 |   # ---------------------------------------------------------
+ 866 |   # Return results
+ 867 |   # ---------------------------------------------------------
+ 868 | 
+ 869 |   invisible(
+ 870 |     list(
+ 871 |       table = species_df,
+ 872 |       plots = list(
+ 873 |         p1,
+ 874 |         p2,
+ 875 |         p3,
+ 876 |         p4
+ 877 |       )
+ 878 |     )
+ 879 |   )
+ 880 | 
+ 881 | }
+
+
+================================================
+ARQUIVO: R/check_exotic_ants.R 
+================================================
+
+   1 | #' @title Identify Exotic Ant Species (Brazil)
+   2 | #' @description Checks a community matrix for known exotic ant species in Brazil. The list is compiled from Wong et al. (2023) and Vieira (2025) and stored in \code{exotic_db}.
+   3 | #' @param comm A community matrix where species are columns and samples are rows.
+   4 | #' @param verbose Logical; if \code{TRUE}, displays progress messages.
+   5 | #' @param plot Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).
+   6 | #' @param plot_type Character; type of plot to display. \code{"status"} (default) shows a bar plot comparing
+   7 | #'   exotic vs. native abundance proportions. \code{"species"} shows a bar plot of individual exotic species
+   8 | #'   abundances as a proportion of the total community.
+   9 | #' @param validate Logical; if \code{TRUE}, validates species names using GBIF before analysis.
+  10 | #' @param delay Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.
+  11 | #' @importFrom dplyr group_by summarise mutate
+  12 | #' @importFrom ggplot2 ggplot aes geom_col scale_y_continuous scale_fill_manual labs theme_classic theme element_text element_blank element_line
+  13 | #' @importFrom scales percent_format
+  14 | #' @importFrom stats reorder
+  15 | #' @return Invisibly returns a list with two elements:
+  16 | #'   \item{table}{A data frame with exotic species detected. Columns: \code{species}, \code{origin} (\code{"Exotic"} or \code{"Exotic (native in some regions)"}), \code{source} (Wong et al. 2023 / Vieira 2025), \code{native_in_some_brazil_regions}, \code{abundance}, and \code{percentage}.}
+  17 | #'   \item{plot}{A ggplot2 object.}
+  18 | #' @export
+  19 | check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("status", "species"),
+  20 |                               validate = TRUE, delay = 0.5) {
+  21 | 
+  22 |   plot_type <- match.arg(plot_type)
+  23 | 
+  24 |   if (!is.data.frame(comm) && !is.matrix(comm)) {
+  25 |     stop("Error: input must be a data.frame or matrix.")
+  26 |   }
+  27 | 
+  28 |   comm <- as.data.frame(comm)
+  29 | 
+  30 |   if (!all(sapply(comm, is.numeric))) {
+  31 |     stop("Error: all columns should be numerical (species abundance).")
+  32 |   }
+  33 | 
+  34 |   if (isTRUE(validate)) {
+  35 |     comm <- validate_species_names(comm, verbose = verbose, delay = delay)
+  36 |   }
+  37 | 
+  38 |   if (verbose) message("Step 1: Preparing community data...")
+  39 | 
+  40 |   # Internal exotic species list (Brazil)
+  41 |   # Internal exotic species list (Brazil), from exotic_db
+  42 |   # Source: Wong et al. (2023) + Vieira (2025)
+  43 |   exotic_list <- exotic_db$species
+  44 | 
+  45 |   # Prepare community data
+  46 |   numeric_data <- as.data.frame(comm)
+  47 |   clean_names <- trimws(gsub("_", " ", gsub("\\.", " ", colnames(numeric_data))))
+  48 |   colnames(numeric_data) <- clean_names
+  49 | 
+  50 |   total_abundance <- sum(colSums(numeric_data, na.rm = TRUE))
+  51 | 
+  52 |   # Create species data frame
+  53 |   species_df <- data.frame(
+  54 |     species = colnames(numeric_data),
+  55 |     abundance = as.numeric(colSums(numeric_data, na.rm = TRUE)),
+  56 |     stringsAsFactors = FALSE
+  57 |   )
+  58 | 
+  59 |   species_df$percentage <- (species_df$abundance / total_abundance) * 100
+  60 |   # Merge with exotic_db to get source and regional status
+  61 |   species_df <- merge(species_df, exotic_db, by = "species", all.x = TRUE)
+  62 |   species_df$is_exotic <- !is.na(species_df$source)
+  63 |   species_df$origin <- ifelse(
+  64 |     is.na(species_df$source),
+  65 |     "Native/Not Listed",
+  66 |     ifelse(species_df$native_in_some_brazil_regions,
+  67 |            "Exotic (native in some regions)",
+  68 |            "Exotic")
+  69 |   )
+  70 | 
+  71 |   if (verbose) message("Step 2: Generating results...")
+  72 |   if (verbose) {
+  73 |     .v <- if (exists("exotic_db", inherits = TRUE)) attr(exotic_db, "version") else NULL
+  74 |     if (!is.null(.v)) message("exotic_db version: ", .v)
+  75 |   }
+  76 | 
+  77 |   # Prepare data for status plot
+  78 |   plot_data <- dplyr::group_by(species_df, origin)
+  79 |   plot_data <- dplyr::summarise(plot_data, total = sum(abundance), .groups = "drop")
+  80 |   plot_data <- dplyr::mutate(plot_data, prop = total / sum(total))
+  81 | 
+  82 |   # Identify exotic species
+  83 |   # Identify exotic species (includes both classic and regional)
+  84 |   exotic_species <- species_df[species_df$is_exotic, ]
+  85 |   rownames(exotic_species) <- NULL
+  86 | 
+  87 |   # --- Generate plot based on plot_type ---
+  88 |   p <- NULL
+  89 | 
+  90 |   if (plot_type == "status") {
+  91 |     p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = stats::reorder(origin, prop), y = prop, fill = origin)) +
+  92 |       ggplot2::geom_col(color = "black", width = 0.7) +
+  93 |       ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+  94 |       ggplot2::scale_fill_manual(values = c(
+  95 |         "Exotic" = "#d95f02",
+  96 |         "Exotic (native in some regions)" = "#e6ab02",
+  97 |         "Native/Not Listed" = "#1b9e77"
+  98 |       )) +
+  99 |       ggplot2::labs(
+ 100 |         title = "Proportion of Exotic vs. Native Species",
+ 101 |         x = "Status",
+ 102 |         y = "Proportion"
+ 103 |       ) +
+ 104 |       ggplot2::theme_classic() +
+ 105 |       ggplot2::theme(
+ 106 |         legend.position = "none",
+ 107 |         axis.text.x = ggplot2::element_text(size = 10),
+ 108 |         axis.text.y = ggplot2::element_text(size = 9),
+ 109 |         axis.title = ggplot2::element_text(size = 11),
+ 110 |         plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
+ 111 |         panel.grid = ggplot2::element_blank(),
+ 112 |         axis.line = ggplot2::element_line(color = "black")
+ 113 |       )
+ 114 |   } else { # plot_type == "species"
+ 115 |     if (nrow(exotic_species) > 0) {
+ 116 |       exotic_plot_data <- exotic_species
+ 117 |       exotic_plot_data$prop_community <- exotic_plot_data$abundance / total_abundance
+ 118 | 
+ 119 |       p <- ggplot2::ggplot(
+ 120 |         exotic_plot_data,
+ 121 |         ggplot2::aes(x = stats::reorder(species, -prop_community), y = prop_community)
+ 122 |       ) +
+ 123 |         ggplot2::geom_col(fill = "#d95f02", color = "black", width = 0.7) +
+ 124 |         ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+ 125 |         ggplot2::labs(
+ 126 |           title = "Exotic Species Detected",
+ 127 |           x = NULL,
+ 128 |           y = "Proportion of Total Community"
+ 129 |         ) +
+ 130 |         ggplot2::theme_classic() +
+ 131 |         ggplot2::theme(
+ 132 |           axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 9),
+ 133 |           axis.text.y = ggplot2::element_text(size = 9),
+ 134 |           axis.title = ggplot2::element_text(size = 11),
+ 135 |           plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
+ 136 |           panel.grid = ggplot2::element_blank(),
+ 137 |           axis.line = ggplot2::element_line(color = "black"),
+ 138 |           legend.position = "none"
+ 139 |         )
+ 140 |     } else {
+ 141 |       p <- ggplot2::ggplot() +
+ 142 |         ggplot2::annotate("text", x = 1, y = 1, label = "No exotic species detected") +
+ 143 |         ggplot2::theme_void()
+ 144 |     }
+ 145 |   }
+ 146 | 
+ 147 |   if (plot) print(p)
+ 148 | 
+ 149 |   # Short message with references (without full citations)
+ 150 |   if (verbose) {
+ 151 |     message("\n********************************************************************************")
+ 152 |     if (nrow(exotic_species) > 0) {
+ 153 |       message("EXOTIC SPECIES DETECTED:")
+ 154 |       print(exotic_species[, c("species", "origin", "source", "abundance", "percentage")])
+ 155 |     } else {
+ 156 |       message("No exotic species from the target list were detected in this community.")
+ 157 |     }
+ 158 |     message("\nDATA SOURCES:")
+ 159 |     message("Wong, M. K. L., Gu\u00e9nard, B., & Economo, E. P. (2023).")
+ 160 |     message("The global spread and invasion capacities of alien ants.")
+ 161 |     message("Current Biology, 33(3), 566-571.")
+ 162 |     message("Vieira, V. B. (2025). \"Quem s\u00e3o e onde est\u00e3o as formigas ex\u00f3ticas do Brasil?\"")
+ 163 |     message("Master's thesis, Universidade Federal do Paran\u00e1, Curitiba, Brazil.")
+ 164 |     message("Full references available in the package documentation: ?check_exotic_ants")
+ 165 |     message("********************************************************************************")
+ 166 |   }
+ 167 | 
+ 168 |   invisible(list(table = exotic_species, plot = p))
+ 169 | }
+
+
+================================================
+ARQUIVO: R/check_endemic_atlantic_ants.R 
+================================================
+
+   1 | #' @title Identify Endemic Ant Species (Atlantic Forest)
+   2 | #' @description Checks a community matrix for ant species endemic to the Brazilian Atlantic Forest based on Silva et al. (2025).
+   3 | #' @param comm A community matrix where species are columns and samples are rows.
+   4 | #' @param verbose Logical; if \code{TRUE}, displays progress messages.
+   5 | #' @param plot Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).
+   6 | #' @param plot_type Character; type of plot to display. \code{"status"} (default) shows a bar plot comparing
+   7 | #'   endemic vs. other species abundance proportions. \code{"species"} shows a bar plot of individual endemic
+   8 | #'   species abundances as a proportion of the total community.
+   9 | #' @param validate Logical; if \code{TRUE}, validates species names using GBIF before analysis.
+  10 | #' @param delay Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.
+  11 | #' @importFrom dplyr group_by summarise mutate
+  12 | #' @importFrom ggplot2 ggplot aes geom_col scale_y_continuous scale_fill_manual labs theme_classic theme element_text element_blank element_line
+  13 | #' @importFrom scales percent_format
+  14 | #' @importFrom stats reorder
+  15 | #' @return Invisibly returns a list with two elements:
+  16 | #'   \item{table}{A data frame containing endemic species detected, with columns species, abundance, and percentage.}
+  17 | #'   \item{plot}{A ggplot2 object.}
+  18 | #' @export
+  19 | check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
+  20 |                                         plot_type = c("status", "species"),
+  21 |                                         validate = TRUE, delay = 0.5) {
+  22 | 
+  23 |   plot_type <- match.arg(plot_type)
+  24 | 
+  25 |   if (!is.data.frame(comm) && !is.matrix(comm)) {
+  26 |     stop("Error: input must be a data.frame or matrix.")
+  27 |   }
+  28 | 
+  29 |   comm <- as.data.frame(comm)
+  30 | 
+  31 |   if (!all(sapply(comm, is.numeric))) {
+  32 |     stop("Error: all columns should be numerical (species abundance).")
+  33 |   }
+  34 | 
+  35 |   if (isTRUE(validate)) {
+  36 |     comm <- validate_species_names(comm, verbose = verbose, delay = delay)
+  37 |   }
+  38 | 
+  39 |   if (verbose) {
+  40 |     message("\n**********************************************************************************")
+  41 |     message("ATTENTION: This function identifies endemic species of the BRAZILIAN ATLANTIC FOREST.")
+  42 |     message("If your data collection did not occur within this biome, this analysis may not")
+  43 |     message("be appropriate for your study.")
+  44 |     message("**********************************************************************************\n")
+  45 |   }
+  46 | 
+  47 |   if (verbose) message("Step 1: Preparing community data...")
+  48 | 
+  49 |   # Internal endemic species list (Atlantic Forest)
+  50 |   endemic_list <- c(
+  51 |     "Acanthostichus flexuosus", "Apterostigma serratum", "Brachymyrmex delabiei",
+  52 |     "Brachymyrmex feitosai", "Camponotus fallatus", "Camponotus hermanni",
+  53 |     "Camponotus xantogaster", "Carebara nuda", "Carebara pilosa",
+  54 |     "Crematogaster montana", "Crematogaster stigmatica", "Discothyrea bobi",
+  55 |     "Eurhopalothrix depressa", "Fulakora cleae", "Heteroponera angulata",
+  56 |     "Hylomyrma villemantae", "Hypoponera leninei", "Leptanilloides atlanticus",
+  57 |     "Leptogenys academica", "Leptogenys carioca", "Monomorium delabiei",
+  58 |     "Mycetagroicus urbanus", "Mycocepurus castrator", "Myrmelachista reticulata",
+  59 |     "Neoponera concava", "Neoponera latinoda", "Oxyepoecus vivax",
+  60 |     "Pheidole abakytan", "Pheidole borgmeieri", "Pheidole brunnescens",
+  61 |     "Pheidole cangussu", "Pheidole cardinalis", "Pheidole curupira",
+  62 |     "Pheidole eidmanni", "Pheidole foederalis", "Pheidole moseni",
+  63 |     "Pheidole praeses", "Pheidole protaxi", "Poneracantha wilsoni",
+  64 |     "Procryptocerus curvistriatus", "Procryptocerus lenkoi", "Pseudomyrmex goeldii",
+  65 |     "Rhopalothrix plaumanni", "Rogeria lacertosa", "Sphinctomyrmex schoerederi",
+  66 |     "Strumigenys dentinasis", "Strumigenys substricta", "Tapinoma gibbosum",
+  67 |     "Typhlomyrmex lavra"
+  68 |   )
+  69 | 
+  70 |   # Prepare community data
+  71 |   numeric_data <- as.data.frame(comm)
+  72 |   clean_names <- trimws(gsub("_", " ", gsub("\\.", " ", colnames(numeric_data))))
+  73 |   colnames(numeric_data) <- clean_names
+  74 | 
+  75 |   total_abundance <- sum(colSums(numeric_data, na.rm = TRUE))
+  76 | 
+  77 |   # Create species data frame
+  78 |   species_df <- data.frame(
+  79 |     species = colnames(numeric_data),
+  80 |     abundance = as.numeric(colSums(numeric_data, na.rm = TRUE)),
+  81 |     stringsAsFactors = FALSE
+  82 |   )
+  83 | 
+  84 |   species_df$percentage <- (species_df$abundance / total_abundance) * 100
+  85 |   species_df$status <- ifelse(species_df$species %in% endemic_list, "Endemic (AF)", "Other/Not Listed")
+  86 | 
+  87 |   if (verbose) message("Step 2: Generating results...")
+  88 |   if (verbose) {
+  89 |     .v <- if (exists("endemic_db", inherits = TRUE)) attr(get("endemic_db", inherits = TRUE), "version") else NULL
+  90 |     if (!is.null(.v)) message("endemic_db version: ", .v)
+  91 |   }
+  92 | 
+  93 |   # Prepare data for status plot
+  94 |   plot_data <- dplyr::group_by(species_df, status)
+  95 |   plot_data <- dplyr::summarise(plot_data, total = sum(abundance), .groups = "drop")
+  96 |   plot_data <- dplyr::mutate(plot_data, prop = total / sum(total))
+  97 | 
+  98 |   # Identify endemic species
+  99 |   endemic_species <- species_df[species_df$status == "Endemic (AF)", ]
+ 100 |   rownames(endemic_species) <- NULL
+ 101 | 
+ 102 |   # --- Generate plot based on plot_type ---
+ 103 |   p <- NULL
+ 104 | 
+ 105 |   if (plot_type == "status") {
+ 106 |     p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = stats::reorder(status, prop), y = prop, fill = status)) +
+ 107 |       ggplot2::geom_col(color = "black", width = 0.7) +
+ 108 |       ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+ 109 |       ggplot2::scale_fill_manual(values = c("Endemic (AF)" = "#2c7bb6", "Other/Not Listed" = "#abd9e9")) +
+ 110 |       ggplot2::labs(
+ 111 |         title = "Proportion of Atlantic Forest Endemic Species",
+ 112 |         x = "Status",
+ 113 |         y = "Proportion"
+ 114 |       ) +
+ 115 |       ggplot2::theme_classic() +
+ 116 |       ggplot2::theme(
+ 117 |         legend.position = "none",
+ 118 |         axis.text.x = ggplot2::element_text(size = 10),
+ 119 |         axis.text.y = ggplot2::element_text(size = 9),
+ 120 |         axis.title = ggplot2::element_text(size = 11),
+ 121 |         plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
+ 122 |         panel.grid = ggplot2::element_blank(),
+ 123 |         axis.line = ggplot2::element_line(color = "black")
+ 124 |       )
+ 125 |   } else { # plot_type == "species"
+ 126 |     if (nrow(endemic_species) > 0) {
+ 127 |       endemic_plot_data <- endemic_species
+ 128 |       endemic_plot_data$prop_community <- endemic_plot_data$abundance / total_abundance
+ 129 | 
+ 130 |       p <- ggplot2::ggplot(
+ 131 |         endemic_plot_data,
+ 132 |         ggplot2::aes(x = stats::reorder(species, -prop_community), y = prop_community)
+ 133 |       ) +
+ 134 |         ggplot2::geom_col(fill = "#2c7bb6", color = "black", width = 0.7) +
+ 135 |         ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+ 136 |         ggplot2::labs(
+ 137 |           title = "Endemic Species of the Atlantic Forest",
+ 138 |           x = NULL,
+ 139 |           y = "Proportion of Total Community"
+ 140 |         ) +
+ 141 |         ggplot2::theme_classic() +
+ 142 |         ggplot2::theme(
+ 143 |           axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 9),
+ 144 |           axis.text.y = ggplot2::element_text(size = 9),
+ 145 |           axis.title = ggplot2::element_text(size = 11),
+ 146 |           plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
+ 147 |           panel.grid = ggplot2::element_blank(),
+ 148 |           axis.line = ggplot2::element_line(color = "black"),
+ 149 |           legend.position = "none"
+ 150 |         )
+ 151 |     } else {
+ 152 |       p <- ggplot2::ggplot() +
+ 153 |         ggplot2::annotate("text", x = 1, y = 1, label = "No endemic species detected") +
+ 154 |         ggplot2::theme_void()
+ 155 |     }
+ 156 |   }
+ 157 | 
+ 158 |   if (plot) print(p)
+ 159 | 
+ 160 |   # Short message with references (without full citations)
+ 161 |   if (verbose) {
+ 162 |     message("\n********************************************************************************")
+ 163 |     if (nrow(endemic_species) > 0) {
+ 164 |       message("ENDEMIC SPECIES DETECTED (ATLANTIC FOREST):")
+ 165 |       print(endemic_species[, c("species", "abundance", "percentage")])
+ 166 |     } else {
+ 167 |       message("No species from the Atlantic Forest endemic list were detected in this community.")
+ 168 |     }
+ 169 |     message("\nDATA SOURCE:")
+ 170 |     message("Silva, N. S., Goncalves, D. C. de O., Wazema, C. T., Barbosa, D. A., Prado, L. P. do,")
+ 171 |     message("Andrade-Silva, J., Fernandes, T. T., Silva, R. R., & Morini, M. S. de C. (2025).")
+ 172 |     message("'Endemism and vulnerability of ants in the phytophysiognomies of the Brazilian")
+ 173 |     message("Atlantic Forest'. In: Brazilian Myrmecology: Exploring the World's Richest Ant Fauna")
+ 174 |     message("(Chapter 16). Editora Cientifica Digital. DOI: 10.37885/250920259.")
+ 175 |     message("Full reference available in the package documentation: ?check_endemic_atlantic_ants")
+ 176 |     message("********************************************************************************")
+ 177 |   }
+ 178 | 
+ 179 |   invisible(list(table = endemic_species, plot = p))
+ 180 | }
+
+
+================================================
+ARQUIVO: R/check_rarity_atlantic_ants.R 
+================================================
+
+   1 | #' @title Identify Ant Rarity Forms (Atlantic Forest)
+   2 | #' @description Checks a community matrix for ant rarity forms in the Brazilian Atlantic Forest based on Silva et al. (2024).
+   3 | #' @param comm A community matrix where species are columns and samples are rows.
+   4 | #' @param verbose Logical; if \code{TRUE}, displays progress messages.
+   5 | #' @param plot Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).
+   6 | #' @param plot_type Character; type of plot to display. \code{"status"} (default) shows a bar plot of rarity form
+   7 | #'   abundance proportions. \code{"species"} shows a bar plot of individual rare species abundances as a proportion
+   8 | #'   of the total community, colored by rarity form.
+   9 | #' @param validate Logical; if \code{TRUE}, validates species names using GBIF before analysis.
+  10 | #' @param delay Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.
+  11 | #' @importFrom dplyr group_by summarise mutate
+  12 | #' @importFrom ggplot2 ggplot aes geom_col labs theme_classic theme element_text element_blank element_line scale_y_continuous guides guide_legend
+  13 | #' @importFrom scales percent_format
+  14 | #' @importFrom stats reorder
+  15 | #' @return Invisibly returns a list with two elements:
+  16 | #'   \item{table}{A data frame containing rare species detected, with columns species, rarity_form, abundance, and percentage.}
+  17 | #'   \item{plot}{A ggplot2 object.}
+  18 | #' @export
+  19 | check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
+  20 |                                        plot_type = c("status", "species"),
+  21 |                                        validate = TRUE, delay = 0.5) {
+  22 | 
+  23 |   plot_type <- match.arg(plot_type)
+  24 | 
+  25 |   if (isTRUE(validate)) {
+  26 |     comm <- validate_species_names(comm, verbose = verbose, delay = delay)
+  27 |   }
+  28 | 
+  29 |   if (verbose) {
+  30 |     message("\n********************************************************************************")
+  31 |     message("ATTENTION:")
+  32 |     message("This function identifies rare ant species and their rarity forms.")
+  33 |     message("This classification is specific to the Brazilian Atlantic Forest and")
+  34 |     message("may not be appropriate for other biomes.")
+  35 |     message("********************************************************************************\n")
+  36 |   }
+  37 | 
+  38 |   if (verbose) message("Step 1: Preparing community data and rarity database...")
+  39 | 
+  40 |   # Use rarity_db from package (loaded from R/sysdata.rda)
+  41 |   # Columns: species, assessed, rarity_form (Form 1-7)
+  42 |   # Version: 2.0.0 (see data_documentation.R)
+  43 |   if (verbose && !is.null(attr(rarity_db, 'version'))) {
+  44 |     message('Rarity database (rarity_db) version: ', attr(rarity_db, 'version'))
+  45 |   }
+  46 | 
+  47 |   # Prepare community data
+  48 |   numeric_data <- as.data.frame(comm)
+  49 |   clean_names <- trimws(gsub("_", " ", gsub("\\.", " ", colnames(numeric_data))))
+  50 |   colnames(numeric_data) <- clean_names
+  51 | 
+  52 |   rarity_db$species <- trimws(rarity_db$species)
+  53 | 
+  54 |   total_abundance <- sum(colSums(numeric_data, na.rm = TRUE))
+  55 | 
+  56 |   # Create species data frame
+  57 |   species_df <- data.frame(
+  58 |     species = colnames(numeric_data),
+  59 |     abundance = as.numeric(colSums(numeric_data, na.rm = TRUE)),
+  60 |     stringsAsFactors = FALSE
+  61 |   )
+  62 | 
+  63 |   # Merge with rarity database
+  64 |   species_df <- merge(species_df, rarity_db, by = "species", all.x = TRUE)
+  65 |   # Species not in rarity_db are UNASSESSED, not 'Common'
+  66 |   species_df$assessed[is.na(species_df$assessed)] <- FALSE
+  67 |   species_df$rarity_form[is.na(species_df$rarity_form)] <- 'Unassessed'
+  68 | 
+  69 |   species_df$percentage <- (species_df$abundance / total_abundance) * 100
+  70 | 
+  71 |   if (verbose) message("Step 2: Generating results...")
+  72 | 
+  73 |   # Prepare data for status plot
+  74 |   plot_data <- dplyr::group_by(species_df, rarity_form)
+  75 |   plot_data <- dplyr::summarise(plot_data, total = sum(abundance), .groups = "drop")
+  76 |   plot_data <- dplyr::mutate(plot_data, prop = total / sum(total))
+  77 | 
+  78 |   # Identify rare species (excluding "Common")
+  79 |   # Identify rare species: only those assessed (in DB) with a rarity form 1-7
+  80 |   rare_species <- species_df[
+  81 |     species_df$assessed %in% TRUE &
+  82 |     grepl('^Form [1-7]$', species_df$rarity_form),
+  83 |   ]
+  84 |   rownames(rare_species) <- NULL
+  85 | 
+  86 |   # --- Generate plot based on plot_type ---
+  87 |   p <- NULL
+  88 | 
+  89 |   if (plot_type == "status") {
+  90 |     p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = stats::reorder(rarity_form, prop), y = prop, fill = rarity_form)) +
+  91 |       ggplot2::geom_col(color = "black", width = 0.7) +
+  92 |       ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+  93 |       ggplot2::scale_fill_manual(
+  94 |         values = c(
+  95 |           "Form 1" = "#fee5d9",
+  96 |           "Form 2" = "#fcbba1",
+  97 |           "Form 3" = "#fc9272",
+  98 |           "Form 4" = "#fb6a4a",
+  99 |           "Form 5" = "#ef3b2c",
+ 100 |           "Form 6" = "#cb181d",
+ 101 |           "Form 7" = "#99000d",
+ 102 |           "Unassessed" = "#cccccc"
+ 103 |         ),
+ 104 |         na.value = "#cccccc"
+ 105 |       ) +
+ 106 |       ggplot2::labs(
+ 107 |         title = "Ant Rarity Forms Distribution",
+ 108 |         x = "Rarity Classification",
+ 109 |         y = "Proportion",
+ 110 |         fill = NULL  # Remove o título da legenda
+ 111 |       ) +
+ 112 |       ggplot2::theme_classic() +
+ 113 |       ggplot2::theme(
+ 114 |         legend.position = "bottom",
+ 115 |         axis.text.x = ggplot2::element_text(size = 10),
+ 116 |         axis.text.y = ggplot2::element_text(size = 9),
+ 117 |         axis.title = ggplot2::element_text(size = 11),
+ 118 |         plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
+ 119 |         panel.grid = ggplot2::element_blank(),
+ 120 |         axis.line = ggplot2::element_line(color = "black"),
+ 121 |         legend.title = ggplot2::element_blank()  # Garantia extra
+ 122 |       )
+ 123 |   } else { # plot_type == "species"
+ 124 |     if (nrow(rare_species) > 0) {
+ 125 |       rare_plot_data <- rare_species
+ 126 |       rare_plot_data$prop_community <- rare_plot_data$abundance / total_abundance
+ 127 | 
+ 128 |       p <- ggplot2::ggplot(
+ 129 |         rare_plot_data,
+ 130 |         ggplot2::aes(x = stats::reorder(species, -prop_community), y = prop_community, fill = rarity_form)
+ 131 |       ) +
+ 132 |         ggplot2::geom_col(color = "black", width = 0.7) +
+ 133 |         ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+ 134 |         ggplot2::labs(
+ 135 |           title = "Rare Species Abundance by Rarity Form",
+ 136 |           x = NULL,
+ 137 |           y = "Proportion of Total Community",
+ 138 |           fill = NULL  # Remove o título da legenda
+ 139 |         ) +
+ 140 |         ggplot2::theme_classic() +
+ 141 |         ggplot2::theme(
+ 142 |           axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 9),
+ 143 |           axis.text.y = ggplot2::element_text(size = 9),
+ 144 |           axis.title = ggplot2::element_text(size = 11),
+ 145 |           plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
+ 146 |           panel.grid = ggplot2::element_blank(),
+ 147 |           axis.line = ggplot2::element_line(color = "black"),
+ 148 |           legend.position = "right",
+ 149 |           legend.title = ggplot2::element_blank()  # Garantia extra
+ 150 |         )
+ 151 |     } else {
+ 152 |       p <- ggplot2::ggplot() +
+ 153 |         ggplot2::annotate("text", x = 1, y = 1, label = "No rare species detected") +
+ 154 |         ggplot2::theme_void()
+ 155 |     }
+ 156 |   }
+ 157 | 
+ 158 |   if (plot) print(p)
+ 159 | 
+ 160 |   if (verbose) {
+ 161 |     message("\n********************************************************************************")
+ 162 |     if (nrow(rare_species) > 0) {
+ 163 |       message("RARE SPECIES DETECTED:")
+ 164 |       print(rare_species[, c("species", "rarity_form", "abundance", "percentage")])
+ 165 |     } else {
+ 166 |       message("No rare species from the target list were detected.")
+ 167 |     }
+ 168 |     # Report unassessed species separately
+ 169 |     unassessed_species <- species_df[species_df$rarity_form == "Unassessed", ]
+ 170 |     if (nrow(unassessed_species) > 0) {
+ 171 |       message("\nNOTE: ", nrow(unassessed_species),
+ 172 |               " species were NOT assessed (not in the Atlantic Forest rarity database).")
+ 173 |       message("These are UNASSESSED, not \"common\". They are absent from rarity_db,")
+ 174 |       message("so no rarity form can be assigned to them here.")
+ 175 |       message("Unassessed species: ",
+ 176 |               paste(unassessed_species$species, collapse = ", "))
+ 177 |     }
+ 178 |     
+ 179 |     message("\nDATA SOURCE AND REFERENCE:")
+ 180 |     message("Silva, N. S., Maciel, E. A., Prado, L. P., Silva, O. G., Barbosa, D. A.,")
+ 181 |     message("Andrade-Silva, J., ... & Morini, M. S. (2024).")
+ 182 |     message("'Ant rarity and vulnerability in Brazilian Atlantic Forest fragments.'")
+ 183 |     message("Biological Conservation, 296, 110640. https://doi.org/10.1016/j.biocon.2024.110640")
+ 184 |     message("********************************************************************************")
+ 185 |   }
+ 186 | 
+ 187 |   invisible(list(table = rare_species, plot = p))
+ 188 | }
+
+
+================================================
+ARQUIVO: R/validate_species_names.R 
+================================================
+
+   1 | #' Validate Species Names Using GBIF API
+   2 | #'
+   3 | #' Checks species names against the GBIF taxonomic backbone. If an exact match
+   4 | #' is found, the accepted name (or canonical name) is used. If no exact match
+   5 | #' is found, the original name is kept and a warning is issued.
+   6 | #'
+   7 | #' Results are cached locally to ensure reproducibility across runs
+   8 | #' (\code{use_cache = TRUE}, default). The cache is stored in the
+   9 | #' user-specific directory returned by \code{tools::R_user_dir("AntClassify", "cache")}.
+  10 | #'
+  11 | #' @param comm A community matrix (rows = sites, columns = species).
+  12 | #' @param verbose Logical; if TRUE, displays progress messages.
+  13 | #' @param delay Numeric; seconds to wait between API calls (default 0.5).
+  14 | #' @param return_changes Logical; if TRUE, returns a list with components
+  15 | #'   \code{comm} (updated community matrix) and \code{changes} (a data frame
+  16 | #'   documenting every name checked). Default is FALSE (returns \code{comm}
+  17 | #'   only, with the changes data frame attached as attribute \code{gbif_changes}).
+  18 | #' @param use_cache Logical; if TRUE (default), caches GBIF responses locally
+  19 | #'   and reuses them across calls. Disable to force a fresh API call.
+  20 | #' @importFrom utils URLencode
+  21 | #' @return If \code{return_changes = FALSE} (default), a community matrix with
+  22 | #'   updated column names. The changes table is attached as attribute
+  23 | #'   \code{gbif_changes} and the access date as \code{gbif_access_date}.
+  24 | #'   \code{gbif_backbone_version} (recorded via \code{rgbif::gbif_citation()}) and the \code{rgbif} package version as \code{rgbif_version}. These metadata allow the taxonomy version to be checked for reproducibility.
+  25 | #'   If \code{return_changes = TRUE}, a list with components \code{comm} and
+  26 | #'   \code{changes}. The changes data frame has columns: \code{original_name},
+  27 | #'   \code{matched_name}, \code{matchType}, \code{usageKey}, \code{from_cache}
+  28 | #'   (logical), and \code{changed} (logical).
+  29 | #' @export
+  30 | #'
+  31 | #' @examples
+  32 | #' \dontrun{
+  33 | #' data(ant_community)
+  34 | #' # Return matrix only (default)
+  35 | #' comm_validated <- validate_species_names(ant_community)
+  36 | #' # Retrieve the changes table
+  37 | #' changes <- attr(comm_validated, "gbif_changes")
+  38 | #' # Or return both at once
+  39 | #' out <- validate_species_names(ant_community, return_changes = TRUE)
+  40 | #' out$comm
+  41 | #' out$changes
+  42 | #' }
+  43 | validate_species_names <- function(comm, verbose = TRUE, delay = 0.5,
+  44 |                                    return_changes = FALSE,
+  45 |                                    use_cache = TRUE) {
+  46 |   if (!is.data.frame(comm) && !is.matrix(comm)) {
+  47 |     stop("Error: input must be a data.frame or matrix.")
+  48 |   }
+  49 | 
+  50 |   comm <- as.data.frame(comm)
+  51 | 
+  52 |   if (!all(sapply(comm, is.numeric))) {
+  53 |     stop("Error: all columns should be numerical (species abundance).")
+  54 |   }
+  55 | 
+  56 |   if (verbose) message("Starting validation of species names via GBIF...")
+  57 | 
+  58 |   # --- Cache (D) ---
+  59 |   cache_dir <- tryCatch(
+  60 |     tools::R_user_dir("AntClassify", "cache"),
+  61 |     error = function(e) file.path(tempdir(), "antclassify_cache")
+  62 |   )
+  63 |   if (!dir.exists(cache_dir)) dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+  64 |   cache_file <- file.path(cache_dir, "gbif_cache.rds")
+  65 | 
+  66 |   cache <- if (use_cache && file.exists(cache_file)) {
+  67 |     tryCatch(readRDS(cache_file), error = function(e) list())
+  68 |   } else list()
+  69 | 
+  70 |   if (verbose && use_cache && length(cache) > 0) {
+  71 |     message("  Cache loaded: ", length(cache), " entries (", cache_file, ")")
+  72 |   }
+  73 | 
+  74 |   old_names <- colnames(comm)
+  75 |   n <- length(old_names)
+  76 |   new_names   <- character(n)
+  77 |   match_types <- character(n)
+  78 |   usage_keys  <- character(n)
+  79 |   from_cache  <- logical(n)
+  80 |   unresolved  <- character(0)
+  81 | 
+  82 |   for (i in seq_len(n)) {
+  83 |     sp <- old_names[i]
+  84 |     if (verbose) message("Processing [", i, "/", n, "]: ", sp)
+  85 | 
+  86 |     # --- Cache hit? ---
+  87 |     if (use_cache && !is.null(cache[[sp]])) {
+  88 |       entry <- cache[[sp]]
+  89 |       new_names[i]   <- entry$new_name
+  90 |       match_types[i] <- entry$matchType
+  91 |       usage_keys[i]  <- if (is.null(entry$usageKey)) NA_character_ else entry$usageKey
+  92 |       from_cache[i]  <- TRUE
+  93 |       if (verbose) message("   (cached: ", entry$matchType, ")")
+  94 |       next
+  95 |     }
+  96 | 
+  97 |     name_encoded <- utils::URLencode(sp)
+  98 |     url <- paste0("https://api.gbif.org/v1/species/match?verbose=false&name=", name_encoded)
+  99 | 
+ 100 |     h <- curl::new_handle()
+ 101 |     curl::handle_setopt(h, timeout = 30, useragent = "AntClassify/1.0")
+ 102 | 
+ 103 |     t_start <- Sys.time()
+ 104 |     res <- tryCatch(curl::curl_fetch_memory(url, handle = h), error = function(e) NULL)
+ 105 |     t_elapsed <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))
+ 106 | 
+ 107 |     if (is.null(res)) {
+ 108 |       unresolved <- c(unresolved, sp)
+ 109 |       new_names[i]   <- sp
+ 110 |       match_types[i] <- NA_character_
+ 111 |       usage_keys[i]  <- NA_character_
+ 112 |     } else {
+ 113 |       texto <- rawToChar(res$content)
+ 114 |       dados <- tryCatch(jsonlite::fromJSON(texto), error = function(e) NULL)
+ 115 | 
+ 116 |       if (is.null(dados) || is.null(dados$matchType)) {
+ 117 |         unresolved <- c(unresolved, sp)
+ 118 |         new_names[i]   <- sp
+ 119 |         match_types[i] <- NA_character_
+ 120 |         usage_keys[i]  <- NA_character_
+ 121 |       } else {
+ 122 |         match_types[i] <- dados$matchType
+ 123 |         usage_keys[i]  <- if (!is.null(dados$usageKey)) as.character(dados$usageKey) else NA_character_
+ 124 | 
+ 125 |         if (identical(dados$matchType, "EXACT")) {
+ 126 |           if (!is.null(dados$acceptedName)) {
+ 127 |             new_names[i] <- dados$acceptedName
+ 128 |           } else if (!is.null(dados$canonicalName)) {
+ 129 |             new_names[i] <- dados$canonicalName
+ 130 |           } else {
+ 131 |             new_names[i] <- sp
+ 132 |           }
+ 133 |         } else {
+ 134 |           unresolved <- c(unresolved, sp)
+ 135 |           new_names[i] <- sp
+ 136 |         }
+ 137 | 
+ 138 |         if (use_cache) {
+ 139 |           cache[[sp]] <- list(
+ 140 |             new_name    = new_names[i],
+ 141 |             matchType   = match_types[i],
+ 142 |             usageKey    = usage_keys[i],
+ 143 |             access_date = Sys.Date()
+ 144 |           )
+ 145 |         }
+ 146 |       }
+ 147 |     }
+ 148 | 
+ 149 |     if (i < n && t_elapsed < delay) {
+ 150 |       Sys.sleep(delay - t_elapsed)
+ 151 |     }
+ 152 |   }
+ 153 | 
+ 154 |   # --- Save cache after loop ---
+ 155 |   if (use_cache && length(cache) > 0) {
+ 156 |     tryCatch(saveRDS(cache, cache_file), error = function(e) NULL)
+ 157 |     if (verbose) message("  Cache saved: ", cache_file)
+ 158 |   }
+ 159 | 
+ 160 |   colnames(comm) <- new_names
+ 161 | 
+ 162 |   # --- Build changes table (C) ---
+ 163 |   changes <- data.frame(
+ 164 |     original_name = old_names,
+ 165 |     matched_name  = new_names,
+ 166 |     matchType     = match_types,
+ 167 |     usageKey      = usage_keys,
+ 168 |     from_cache    = from_cache,
+ 169 |     changed       = !is.na(old_names) & !is.na(new_names) & old_names != new_names,
+ 170 |     stringsAsFactors = FALSE
+ 171 |   )
+ 172 | 
+ 173 |   attr(comm, "gbif_changes")     <- changes
+ 174 |   attr(comm, "gbif_access_date") <- Sys.Date()
+ 175 |   # Record GBIF taxonomic metadata for reproducibility
+ 176 |   # (no network call: uses the rgbif package version installed at run time)
+ 177 |   attr(comm, "gbif_access_date") <- Sys.Date()
+ 178 |   if (requireNamespace("rgbif", quietly = TRUE)) {
+ 179 |     attr(comm, "rgbif_version") <- as.character(utils::packageVersion("rgbif"))
+ 180 |   } else {
+ 181 |     attr(comm, "rgbif_version") <- NA_character_
+ 182 |   }
+ 183 |   # Note: GBIF does not expose a stable "backbone version" number via rgbif;
+ 184 |   # reproducibility is guaranteed by (a) gbif_access_date, (b) rgbif_version,
+ 185 |   # and (c) the on-disk cache (gbif_cache.rds) which freezes lookup results.
+ 186 | 
+ 187 |   # --- Console output ---
+ 188 |   n_changed <- sum(changes$changed, na.rm = TRUE)
+ 189 |   if (length(unresolved) > 0) {
+ 190 |     warning(sprintf("%d species name(s) could not be validated by GBIF: %s",
+ 191 |                     length(unresolved), paste(unresolved, collapse = ", ")))
+ 192 |     if (verbose) {
+ 193 |       message("\n*** ATTENTION: The following names were not found or are no longer current:")
+ 194 |       for (p in unresolved) message("   - ", p)
+ 195 |       message("   Please verify these names manually before proceeding.")
+ 196 |     }
+ 197 |   } else {
+ 198 |     if (verbose) message("All species names were successfully validated (exact match in GBIF).")
+ 199 |   }
+ 200 | 
+ 201 |   if (verbose && n_changed > 0) {
+ 202 |     message("\n", n_changed, " name(s) were updated to the current accepted name:")
+ 203 |     print(changes[changes$changed, c("original_name", "matched_name")], row.names = FALSE)
+ 204 |   }
+ 205 | 
+ 206 |   if (return_changes) {
+ 207 |     return(list(comm = comm, changes = changes))
+ 208 |   }
+ 209 |   return(comm)
+ 210 | }
+
+
+================================================
+ARQUIVO: tests/testthat/test-antclassify.R 
+================================================
+
+   1 | library(testthat)
+   2 | library(AntClassify)
+   3 | 
+   4 | # 1. Prepare standardized test data based on validated species lists
+   5 | # These frequencies are designed to trigger specific results in each function
+   6 | ant_test_data <- data.frame(
+   7 |   # Exotic species (Expected: 3)
+   8 |   "Pheidole megacephala" = 10,
+   9 |   "Strumigenys emmae" = 5,
+  10 |   "Paratrechina longicornis" = 8,
+  11 |   # Endemic species (Expected: 2)
+  12 |   "Hypoponera leninei" = 3,
+  13 |   "Camponotus fallatus" = 2,
+  14 |   # Rare species (Expected: 5)
+  15 |   "Ectatomma brunneum" = 1,
+  16 |   "Ectatomma permagnum" = 1,
+  17 |   "Pheidole aberrans" = 1,
+  18 |   "Pheidole fimbriata" = 1,
+  19 |   "Pheidole obscurithorax" = 1,
+  20 |   check.names = FALSE
+  21 | )
+  22 | 
+  23 | test_that("AntClassify identifies and filters species correctly", {
+  24 | 
+  25 |   # Execute the full ecological pipeline
+  26 |   results <- antclassify(ant_test_data)
+  27 | 
+  28 |   # VALIDATION: Exotic Ants (Vieira 2025)
+  29 |   # Expecting exactly 3 species detected and filtered
+  30 |   expect_equal(nrow(results$exotic$table), 3)
+  31 |   expect_true("Pheidole megacephala" %in% results$exotic$table$species)
+  32 | 
+  33 |   # VALIDATION: Endemic Atlantic Forest Ants (Silva et al. 2025)
+  34 |   # Expecting exactly 2 species detected and filtered
+  35 |   expect_equal(nrow(results$endemic$table), 2)
+  36 |   expect_true("Hypoponera leninei" %in% results$endemic$table$species)
+  37 | 
+  38 |   # VALIDATION: Rarity Forms (Silva et al. 2024)
+  39 |   # Expecting exactly 5 rare species detected and filtered
+  40 |   expect_equal(nrow(results$rarity$table), 5)
+  41 |   expect_true("Ectatomma permagnum" %in% results$rarity$table$species)
+  42 | })
+  43 | 
+  44 | test_that("AntClassify generates and displays visual outputs", {
+  45 | 
+  46 |   # Execute the pipeline to retrieve plot objects
+  47 |   results <- antclassify(ant_test_data)
+  48 | 
+  49 |   # Verify if plot objects were correctly created as ggplot objects
+  50 |   expect_s3_class(results$exotic$plot, "ggplot")
+  51 |   expect_s3_class(results$endemic$plot, "ggplot")
+  52 |   expect_s3_class(results$rarity$plot, "ggplot")
+  53 | 
+  54 | 
+  55 |   print(results$exotic$plot)
+  56 |   print(results$endemic$plot)
+  57 |   print(results$rarity$plot)
+  58 | })
+
+
+================================================
+ARQUIVO: tests/testthat/test-generic-db-status.R 
+================================================
+
+   1 | test_that("generic_db contains explicit guild assignment metadata", {
+   2 |   expect_true(all(c("target", "guild", "guild_status", "guild_notes", "foraging_strategy") %in% names(generic_db)))
+   3 | 
+   4 |   expect_equal(generic_db$guild_status[match("Acanthoponera", generic_db$target)], "Assigned")
+   5 |   expect_equal(generic_db$guild[match("Acanthoponera", generic_db$target)], "Generalist predators (dominant, cryptic, epigeic, or arboreal)")
+   6 | 
+   7 |   expect_equal(generic_db$guild_status[match("Neocerapachys", generic_db$target)], "DataDeficient")
+   8 |   expect_true(is.na(generic_db$guild[match("Neocerapachys", generic_db$target)]))
+   9 | })
+  10 | 
+  11 | test_that("assign_guild_ants preserves status and excludes DataDeficient from guild plots", {
+  12 |   skip_if_not(exists("generic_db"))
+  13 | 
+  14 |   comm <- data.frame(
+  15 |     "Acanthoponera minor" = 2,
+  16 |     "Neocerapachys sp" = 1,
+  17 |     "Hylomyrma primavesi" = 3,
+  18 |     check.names = FALSE
+  19 |   )
+  20 | 
+  21 |   result <- assign_guild_ants(comm, verbose = FALSE, plot = FALSE, validate = FALSE)
+  22 |   tab <- result$table
+  23 | 
+  24 |   expect_true(all(c("antclassify_guild_status", "antclassify_guild_notes", "antclassify_foraging_strategy") %in% names(tab)))
+  25 | 
+  26 |   expect_equal(tab$antclassify_guild_status[tab$species == "Acanthoponera minor"], "Assigned")
+  27 |   expect_equal(tab$antclassify_guild[tab$species == "Acanthoponera minor"], "Generalist predators (dominant, cryptic, epigeic, or arboreal)")
+  28 | 
+  29 |   expect_equal(tab$antclassify_guild_status[tab$species == "Neocerapachys sp"], "DataDeficient")
+  30 |   expect_true(is.na(tab$antclassify_guild[tab$species == "Neocerapachys sp"]))
+  31 | 
+  32 |   expect_equal(tab$antclassify_guild_status[tab$species == "Hylomyrma primavesi"], "Assigned")
+  33 | })
+  34 | 
+  35 | 
+  36 | test_that("Fulakora is classified as a cryptic specialist predator", {
+  37 |   idx <- match("Fulakora", generic_db$target)
+  38 | 
+  39 |   expect_false(is.na(idx))
+  40 | 
+  41 |   expect_equal(
+  42 |     generic_db$guild[idx],
+  43 |     "Specialist litter or soil predators (cryptic)"
+  44 |   )
+  45 | 
+  46 |   expect_equal(generic_db$guild_status[idx], "Assigned")
+  47 | 
+  48 |   expect_true(
+  49 |     grepl("cryptic", generic_db$guild_notes[idx], ignore.case = TRUE)
+  50 |   )
+  51 | 
+  52 |   expect_true(
+  53 |     grepl("hypogeic", generic_db$guild_notes[idx], ignore.case = TRUE)
+  54 |   )
+  55 | 
+  56 |   comm <- data.frame(
+  57 |     "Fulakora sp" = 1,
+  58 |     check.names = FALSE
+  59 |   )
+  60 | 
+  61 |   result <- assign_guild_ants(
+  62 |     comm,
+  63 |     verbose = FALSE,
+  64 |     plot = FALSE,
+  65 |     validate = FALSE
+  66 |   )
+  67 | 
+  68 |   tab <- result$table
+  69 | 
+  70 |   expect_equal(
+  71 |     tab$antclassify_guild[tab$species == "Fulakora sp"],
+  72 |     "Specialist litter or soil predators (cryptic)"
+  73 |   )
+  74 | 
+  75 |   expect_equal(
+  76 |     tab$antclassify_guild_status[tab$species == "Fulakora sp"],
+  77 |     "Assigned"
+  78 |   )
+  79 | })
+  80 | 
+
+
+================================================
+DOCUMENTACAO DOS BANCOS E FUNCOES
+================================================
+
+--- man/check_endemic_atlantic_ants.Rd ---
+% Generated by roxygen2: do not edit by hand
+% Please edit documentation in R/check_endemic_atlantic_ants.R
+\name{check_endemic_atlantic_ants}
+\alias{check_endemic_atlantic_ants}
+\title{Identify Endemic Ant Species (Atlantic Forest)}
+\usage{
+check_endemic_atlantic_ants(
+  comm,
+  verbose = TRUE,
+  plot = TRUE,
+  plot_type = c("status", "species"),
+  validate = TRUE,
+  delay = 0.5
+)
+}
+\arguments{
+\item{comm}{A community matrix where species are columns and samples are rows.}
+
+\item{verbose}{Logical; if \code{TRUE}, displays progress messages.}
+
+\item{plot}{Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).}
+
+\item{plot_type}{Character; type of plot to display. \code{"status"} (default) shows a bar plot comparing
+endemic vs. other species abundance proportions. \code{"species"} shows a bar plot of individual endemic
+species abundances as a proportion of the total community.}
+
+\item{validate}{Logical; if \code{TRUE}, validates species names using GBIF before analysis.}
+
+\item{delay}{Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.}
+}
+\value{
+Invisibly returns a list with two elements:
+\item{table}{A data frame containing endemic species detected, with columns species, abundance, and percentage.}
+\item{plot}{A ggplot2 object.}
+}
+\description{
+Checks a community matrix for ant species endemic to the Brazilian Atlantic Forest based on Silva et al. (2025).
+}
+
+--- man/check_exotic_ants.Rd ---
+% Generated by roxygen2: do not edit by hand
+% Please edit documentation in R/check_exotic_ants.R
+\name{check_exotic_ants}
+\alias{check_exotic_ants}
+\title{Identify Exotic Ant Species (Brazil)}
+\usage{
+check_exotic_ants(
+  comm,
+  verbose = TRUE,
+  plot = TRUE,
+  plot_type = c("status", "species"),
+  validate = TRUE,
+  delay = 0.5
+)
+}
+\arguments{
+\item{comm}{A community matrix where species are columns and samples are rows.}
+
+\item{verbose}{Logical; if \code{TRUE}, displays progress messages.}
+
+\item{plot}{Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).}
+
+\item{plot_type}{Character; type of plot to display. \code{"status"} (default) shows a bar plot comparing
+exotic vs. native abundance proportions. \code{"species"} shows a bar plot of individual exotic species
+abundances as a proportion of the total community.}
+
+\item{validate}{Logical; if \code{TRUE}, validates species names using GBIF before analysis.}
+
+\item{delay}{Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.}
+}
+\value{
+Invisibly returns a list with two elements:
+\item{table}{A data frame with exotic species detected. Columns: \code{species}, \code{origin} (\code{"Exotic"} or \code{"Exotic (native in some regions)"}), \code{source} (Wong et al. 2023 / Vieira 2025), \code{native_in_some_brazil_regions}, \code{abundance}, and \code{percentage}.}
+\item{plot}{A ggplot2 object.}
+}
+\description{
+Checks a community matrix for known exotic ant species in Brazil. The list is compiled from Wong et al. (2023) and Vieira (2025) and stored in \code{exotic_db}.
+}
+
+--- man/check_rarity_atlantic_ants.Rd ---
+% Generated by roxygen2: do not edit by hand
+% Please edit documentation in R/check_rarity_atlantic_ants.R
+\name{check_rarity_atlantic_ants}
+\alias{check_rarity_atlantic_ants}
+\title{Identify Ant Rarity Forms (Atlantic Forest)}
+\usage{
+check_rarity_atlantic_ants(
+  comm,
+  verbose = TRUE,
+  plot = TRUE,
+  plot_type = c("status", "species"),
+  validate = TRUE,
+  delay = 0.5
+)
+}
+\arguments{
+\item{comm}{A community matrix where species are columns and samples are rows.}
+
+\item{verbose}{Logical; if \code{TRUE}, displays progress messages.}
+
+\item{plot}{Logical; if \code{TRUE}, displays a plot (type controlled by \code{plot_type}).}
+
+\item{plot_type}{Character; type of plot to display. \code{"status"} (default) shows a bar plot of rarity form
+abundance proportions. \code{"species"} shows a bar plot of individual rare species abundances as a proportion
+of the total community, colored by rarity form.}
+
+\item{validate}{Logical; if \code{TRUE}, validates species names using GBIF before analysis.}
+
+\item{delay}{Numeric; seconds to wait between GBIF API calls when \code{validate = TRUE}.}
+}
+\value{
+Invisibly returns a list with two elements:
+\item{table}{A data frame containing rare species detected, with columns species, rarity_form, abundance, and percentage.}
+\item{plot}{A ggplot2 object.}
+}
+\description{
+Checks a community matrix for ant rarity forms in the Brazilian Atlantic Forest based on Silva et al. (2024).
+}
+
+--- man/antclassify.Rd ---
+% Generated by roxygen2: do not edit by hand
+% Please edit documentation in R/antclassify.R
+\name{antclassify}
+\alias{antclassify}
+\title{AntClassify Full Ecological Pipeline}
+\usage{
+antclassify(
+  comm,
+  verbose = TRUE,
+  plot = TRUE,
+  validate = TRUE,
+  delay = 0.5,
+  ask = TRUE,
+  preferred_guilds = NULL
+)
+}
+\arguments{
+\item{comm}{Community matrix (samples x species). Species names as columns, samples as rows.}
+
+\item{verbose}{Logical; if TRUE, displays progress messages.}
+
+\item{plot}{Logical; if TRUE, displays guild proportion plots (passed to assign_guild_ants).}
+
+\item{validate}{Logical; if TRUE, validates species names using GBIF.}
+
+\item{delay}{Numeric; seconds between API calls (if validate = TRUE).}
+
+\item{ask}{Logical; if TRUE (default), allows interactive resolution of ambiguous guild classifications in \code{assign_guild_ants}. Set to FALSE for non-interactive use.}
+
+\item{preferred_guilds}{Optional named list to specify preferred guilds for genera with multiple options. Passed to \code{assign_guild_ants}; see \code{?assign_guild_ants} for details.}
+}
+\value{
+A list containing results from all analyses (guilds, exotic, endemic, rarity).
+}
+\description{
+Runs all ecological classification functions of the package.
+}
+\examples{
+\dontrun{
+# Load the built-in example dataset
+data(ant_community)
+
+# Run the full pipeline (validation disabled for speed)
+results <- antclassify(ant_community, validate = FALSE, plot = FALSE)
+
+# Inspect the results
+names(results)
+head(results$guilds$table)
+results$exotic$table
+results$endemic$table
+results$rarity$table
+}
+}
+
+--- man/antclassify_community.Rd ---
+% Generated by roxygen2: do not edit by hand
+% Please edit documentation in R/antclassify_community.R
+\name{antclassify_community}
+\alias{antclassify_community}
+\title{Classify Ant Communities Across Multiple Sites}
+\usage{
+antclassify_community(
+  comm,
+  guild_col = "antclassify_guild",
+  ask = FALSE,
+  validate = FALSE,
+  delay = 0.5,
+  ...
+)
+}
+\arguments{
+\item{comm}{A community matrix with sites as rows and species as columns.
+Species names must match the nomenclature used in the internal databases.}
+
+\item{guild_col}{Character string giving the name of the guild column to use
+for aggregation. Must be one of \code{"antclassify_guild"}, \code{"silva_guild"},
+\code{"delabie_guild"}, or \code{"silvestre_guild"}. Default is
+\code{"antclassify_guild"}.}
+
+\item{ask}{Logical; if TRUE, prompts for interactive resolution of ambiguous guild classifications for each site. Default is FALSE for non-interactive multi-site workflows (recommended for reproducibility).}
+
+\item{validate}{Logical; if TRUE, validates species names via GBIF ONCE before processing sites. Default is FALSE for reproducibility.}
+
+\item{delay}{Numeric; seconds between GBIF API calls when validate = TRUE.}
+
+\item{...}{Additional arguments passed to \code{\link{assign_guild_ants}} (for
+example, \code{validate}, \code{delay}). Note that \code{plot} is always set
+to \code{FALSE} inside this function to avoid displaying one plot per site.}
+}
+\value{
+A list with three components:
+\item{by_site}{A list of length equal to \code{nrow(comm)}. Each element
+contains the full output of \code{\link{assign_guild_ants}} for the
+corresponding site.}
+\item{guild_abundance}{A matrix of guild abundances (sites × guilds).}
+\item{guild_richness}{A numeric vector of length \code{nrow(comm)} giving
+the number of distinct guilds found at each site.}
+}
+\description{
+Applies the AntClassify pipeline to each site (row) of a community matrix
+and returns aggregated guild abundance and richness matrices.
+}
+\examples{
+# Small community matrix with two sites and six species
+comm <- matrix(c(5, 0, 2, 0, 1, 3,
+                 2, 4, 0, 2, 0, 0),
+               nrow = 2, byrow = TRUE,
+               dimnames = list(c("Site1", "Site2"),
+                               c("Atta sexdens", "Camponotus atriceps",
+                                 "Pheidole megacephala", "Wasmannia auropunctata",
+                                 "Solenopsis saevissima", "Nylanderia fulva")))
+
+# Run the classification (validate = FALSE to avoid GBIF calls in examples)
+results <- antclassify_community(comm, guild_col = "antclassify_guild",
+                                 validate = FALSE)
+results$guild_abundance
+results$guild_richness
+}
+
+
+================================================
+RESOLUCAO TAXONOMICA DOS BANCOS
+================================================
+
+Banco: delabie_db 
+Total: 27 
+Registros em nivel de especie: 0 
+Registros em nivel de genero: 27 
+
+Banco: silva_db 
+Total: 58 
+Registros em nivel de especie: 50 
+Registros em nivel de genero: 8 
+
+Banco: silvestre_db 
+Total: 66 
+Registros em nivel de especie: 51 
+Registros em nivel de genero: 15 
+
+Banco: generic_db 
+Total: 48 
+Registros em nivel de especie: 0 
+Registros em nivel de genero: 48 
+
+
+FIM DA INSPECAO

@@ -97,7 +97,7 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
         "Native/Not Listed" = "#1b9e77"
       )) +
       ggplot2::labs(
-        title = "Proportion of Exotic vs. Native Species",
+        title = "Proportion of exotic vs. native species",
         x = "Status",
         y = "Proportion"
       ) +
@@ -123,13 +123,13 @@ check_exotic_ants <- function(comm, verbose = TRUE, plot = TRUE, plot_type = c("
         ggplot2::geom_col(fill = "#d95f02", color = "black", width = 0.7) +
         ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
         ggplot2::labs(
-          title = "Exotic Species Detected",
+          title = "Exotic species detected",
           x = NULL,
           y = "Proportion of Total Community"
         ) +
         ggplot2::theme_classic() +
         ggplot2::theme(
-          axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 9),
+          axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 11),
           axis.text.y = ggplot2::element_text(size = 9),
           axis.title = ggplot2::element_text(size = 11),
           plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),

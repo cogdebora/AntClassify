@@ -1,7 +1,7 @@
 Type: Package
 Package: AntClassify
 Title: Functional Guilds, Invasion Status, Endemism, and Rarity of Ants
-Version: 0.3.2
+Version: 0.3.3
 Date: 2026-12-03
 Authors@R: c(
     person("Débora C. O.", "Gonçalves", , "debora_cog@outlook.com", role = c("aut", "cre")),

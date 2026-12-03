@@ -45,22 +45,34 @@
 #' A curated list of exotic ant species recorded in Brazil, compiled from
 #' Wong et al. (2023) and Vieira (2025).
 #'
-#' @format A data frame with 25 rows and 6 columns:
+#' @format A data frame with 25 rows and 9 columns:
 #' \describe{
 #'   \item{species}{Character. Species name.}
 #'   \item{source}{Character. Source reference(s): "Wong et al. 2023", "Vieira 2025", or both.}
 #'   \item{native_in_some_brazil_regions}{Logical. TRUE if the species is native in some Brazilian regions and exotic in others (e.g., Wasmannia auropunctata, Nylanderia fulva).}
-#'   \item{in_bertelsmeier_2017}{Logical. TRUE if the species appears in Bertelsmeier et al. (2017) global compilation of alien ants. NA if not yet cross-checked.}
-#'   \item{in_gabi}{Logical. TRUE if the species appears in the Global Ant Biodiversity Informatics (GABI) database as alien. NA if not yet cross-checked.}
-#'   \item{in_antmaps}{Logical. TRUE if the species appears in antmaps.org as exotic outside its native range. NA if not yet cross-checked.}
+#'   \item{gabi_records}{Integer. Number of occurrence records in the GABI release of 18 January 2020. GABI holds native-range records only.}
+#'   \item{gabi_native_brazil}{Logical. TRUE if GABI contains native-range records in Brazil.}
+#'   \item{in_bertelsmeier_2017}{Logical. TRUE if the species appears in the global compilation of established alien ants of Bertelsmeier et al. (2017).}
+#'   \item{wong2023_records}{Integer. Number of records in Wong et al. (2023).}
+#'   \item{wong2023_brazil}{Logical. TRUE if Wong et al. (2023) records the species as alien in a Brazilian region.}
+#'   \item{cross_check_note}{Character. Note recorded where the cross-check flagged a discrepancy; \code{NA} otherwise.}
 #' }
 #' @details The database is versioned (attr(exotic_db, "version")).
-#' Current version: 2.0.0.
+#' Current version: 3.0.1. Every entry was cross-checked against three
+#' independent sources: the GABI database (native ranges; Guénard et al.
+#' 2017), which underlies antmaps.org; Wong et al. (2023); and Bertelsmeier
+#' et al. (2017). All 25 species occur in all three, except two
+#' (\emph{Cardiocondyla obscurior} and \emph{Technomyrmex vitiensis}) that are
+#' absent from Bertelsmeier et al. (2017).
 #'
 #' @references
 #' Wong, M. K. L., Guenard, B., & Economo, E. P. (2023). The global spread and invasion capacities of alien ants. Current Biology, 33(3), 566-571.
 #'
 #' Vieira, V. B. (2025). Quem sao e onde estao as formigas exoticas do Brasil? Master's thesis, Universidade Federal do Parana, Curitiba, Brazil.
+#'
+#' Guénard, B., Weiser, M., Gomez, K., Narula, N., & Economo, E. P. (2017). The Global Ant Biodiversity Informatics (GABI) database: synthesizing data on the geographic distributions of ant species. Myrmecological News, 24, 83-89.
+#'
+#' Bertelsmeier, C., Ollier, S., Liebhold, A., & Keller, L. (2017). Recent human history governs global ant invasion dynamics. Nature Ecology & Evolution, 1, 0184.
 #'
 #' @source \doi{10.6084/m9.figshare.21666191}
 "exotic_db"

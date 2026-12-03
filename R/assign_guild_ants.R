@@ -812,25 +812,25 @@ assign_guild_ants <- function(
   p1 <- create_plot(
     species_df,
     "antclassify_guild",
-    "Functional Guilds - AntClassify"
+    "Functional guilds: AntClassify"
   )
 
   p2 <- create_plot(
     species_df,
     "silva_guild",
-    "Functional Guilds - Silva et al. (2015)"
+    "Functional guilds: Silva et al. (2015)"
   )
 
   p3 <- create_plot(
     species_df,
     "delabie_guild",
-    "Functional Guilds - Delabie et al. (2000)"
+    "Functional guilds: Delabie et al. (2000)"
   )
 
   p4 <- create_plot(
     species_df,
     "silvestre_guild",
-    "Functional Guilds - Silvestre et al. (2003)"
+    "Functional guilds: Silvestre et al. (2003)"
   )
 
   # ---------------------------------------------------------

@@ -1,0 +1,17 @@
+citHeader("To cite AntClassify in publications use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "AntClassify: An R Package for Standardizing the Classification of Ant Communities, Functional Guilds, Endemism, and Rarity",
+  author   = c(
+    person("Debora C. O.", "Goncalves", role = c("aut", "cre"),
+           email = "debora_cog@outlook.com"),
+    person("Nathalia S.", "Silva", role = "aut"),
+    person("Rony P. S.", "Almeida", role = "aut"),
+    person("Livia P.", "Prado", role = "aut"),
+    person("Maria S. C.", "Morini", role = "aut")
+  ),
+  year     = "2026",
+  note     = "R package version 0.3.3",
+  url      = "https://github.com/cogdebora/AntClassify"
+)

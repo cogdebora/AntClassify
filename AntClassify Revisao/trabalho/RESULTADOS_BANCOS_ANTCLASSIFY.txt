@@ -1,0 +1,739 @@
+====================================================
+ANTCLASSIFY - RESULTADOS DOS BANCOS DE DADOS
+Versao 0.3.0
+====================================================
+
+
+====================================================
+BANCO: generic_db 
+====================================================
+Dimensoes: 48 linhas x 5 colunas
+
+           target                                                                              guild      guild_status
+   Acanthognathus                                      Specialist litter or soil predators (cryptic)          Assigned
+    Acanthoponera                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+   Acanthostichus                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+       Acromyrmex                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+        Anochetus                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+     Apterostigma                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+             Atta                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+        Basiceros                                      Specialist litter or soil predators (cryptic) AssignedWithNotes
+     Brachymyrmex Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+       Camponotus Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+    Cardiocondyla Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+       Cephalotes                                   Anemophilous pollen consumers (arboreal nesting)          Assigned
+    Crematogaster Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+   Cylindromyrmex                                      Specialist litter or soil predators (cryptic)          Assigned
+      Cyphomyrmex                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+       Dorymyrmex                      Leaf litter omnivores and scavengers (cryptic or non-cryptic)          Assigned
+        Ectatomma                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+         Fulakora                                      Specialist litter or soil predators (cryptic)          Assigned
+     Gnamptogenys                                      Specialist litter or soil predators (cryptic)          Assigned
+     Heteroponera                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+      Holcoponera                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+        Hylomyrma                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+       Hypoponera                                      Specialist litter or soil predators (cryptic)          Assigned
+          Labidus                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+       Leptogenys                                      Specialist litter or soil predators (cryptic)          Assigned
+      Linepithema Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+     Megalomyrmex                     Generalist predators (dominant, cryptic, epigeic, or arboreal) AssignedWithNotes
+ Mycetomoellerius                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+     Mycetophylax                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+      Mycocepurus                                       Fungus-growers (soil or leaf litter nesting)          Assigned
+    Myrmelachista Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+      Neivamyrmex                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+    Neocerapachys                                                                               <NA>     DataDeficient
+        Neoponera                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+       Nylanderia Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+       Octostruma                                      Specialist litter or soil predators (cryptic)          Assigned
+     Odontomachus                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+       Oxyepoecus                      Leaf litter omnivores and scavengers (cryptic or non-cryptic)          Assigned
+     Pachycondyla                     Generalist predators (dominant, cryptic, epigeic, or arboreal)          Assigned
+     Paratrechina Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+         Pheidole Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+   Procryptocerus                                   Anemophilous pollen consumers (arboreal nesting)          Assigned
+     Pseudomyrmex Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+         Rasopone                     Generalist predators (dominant, cryptic, epigeic, or arboreal) AssignedWithNotes
+       Solenopsis Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+      Strumigenys                                      Specialist litter or soil predators (cryptic)          Assigned
+     Typhlomyrmex                                      Specialist litter or soil predators (cryptic)          Assigned
+        Wasmannia Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal)          Assigned
+                                                                                                                                                                                                                                      guild_notes
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                      Arboreal predator of small arthropods. Solitary and predominantly nocturnal foraging. Natural history remains poorly known.
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                      Predador especializado; a especializacao em gastropodes esta documentada principalmente para B. singularis e nao deve ser generalizada a todas as especies.
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                       Small Myrmicinae, generalist omnivores, common in disturbed and anthropogenic habitats; several species are tramp species (e.g., C. emeryi, C. obscurior).
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                     Predacao e componente importante da ecologia conhecida; nao implica exclusividade alimentar.
+ Cryptic and hypogeic specialist predator. Prey specialization varies among species; some species prey on myriapods, while others feed on small soil- and litter-dwelling invertebrates. This variation should not be generalized to all species.
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                              The genus includes most species formerly assigned to the striatula group of Gnamptogenys (Camacho et al., 2022). The group is characterized by generalist predatory ecology, predominantly in epigeic environments.
+                                                           Predador de pequenos invertebrados. Evidencias detalhadas incluem H. versuta e H. primavesi; cobertura de historia natural ainda limitada a poucas especies. Confianca: moderado-alta.
+                                                                                                                                                                                                                                             <NA>
+                                                                               Predador de correicao; composicao de presas varia entre especies e inclui invertebrados nao-formigas. Correicao e estrategia de forrageamento, nao guilda trofica.
+                                                                                                                Ponerinae specialized predators with well-documented oniscophagy (isopod predation); forages cryptically in leaf litter and soil.
+                                                                                                                                                                                                                                             <NA>
+                       Genero ecologicamente heterogeneo: inclui especies de vida livre, parasitas sociais, cleptobioticas e agro-predadoras associadas a Attini. Guilda principal e simplificacao operacional, nao representa todas as especies.
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                              Predador de correicao; composicao e especificidade de presas variam entre especies, incluindo linhagens mais associadas a predacao de outras formigas. Correicao e estrategia de forrageamento, nao guilda trofica.
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                Associated with predominantly epigeic predatory niches. The classification reflects the ecological characterization of the genus following the taxonomic revision of Schmidt and Shattuck (2014).
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                                                                                                                                                                             <NA>
+                                                                                 Diet varies with nesting habit: ground-nesting species are primarily predatory, whereas arboreal species feed mostly on sugary substances (Dejean et al., 2014).
+                                                                                       Predador generalista com registros de atracao/consumo de recursos animais em decomposicao; iscas de carnica nao demonstram dieta exclusivamente necrofaga.
+                     Includes fire ants (e.g., S. saevissima, S. invicta) which are generalist, often dominant omnivores and scavengers, not specialist cryptic predators. Some species are predatory, but the genus is predominantly omnivorous.
+                                                                              Classic specialized cryptic predators of Collembola and other small litter arthropods. Cryptic foraging and trap-jaw mandibles adapted to capture fast-moving prey.
+                                                Small, cryptic, hypogeic Ponerinae. Diet poorly known, but the combination of cryptic habits and Ponerinae affinity indicates a specialist litter/soil predator. Coverage limited to few species.
+                                                                                            Generalist omnivores, often dominant in disturbed habitats. W. auropunctata is a widespread invasive species with broad diet and aggressive behavior.
+                                     foraging_strategy
+                                                  <NA>
+ Solitary, predominantly nocturnal, arboreal foraging.
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                     Solitary foraging
+                                                  <NA>
+                                      Army-ant raiding
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                      Army-ant raiding
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+                                                  <NA>
+
+
+====================================================
+BANCO: delabie_db 
+====================================================
+Dimensoes: 27 linhas x 2 colunas
+
+         target                                         guild
+     Acromyrmex                       Attini (Fungus-growers)
+           Atta                       Attini (Fungus-growers)
+     Basistruma                       Attini (Fungus-growers)
+    Cyphomyrmex                       Attini (Fungus-growers)
+   Mycetophylax                       Attini (Fungus-growers)
+    Mycocepurus                       Attini (Fungus-growers)
+   Trachymyrmex                       Attini (Fungus-growers)
+      Anochetus     Large Ponerinae (Large epigeic predators)
+   Odontomachus     Large Ponerinae (Large epigeic predators)
+     Dinoponera     Large Ponerinae (Large epigeic predators)
+   Pachycondyla     Large Ponerinae (Large epigeic predators)
+      Neoponera     Large Ponerinae (Large epigeic predators)
+      Ectatomma     Large Ponerinae (Large epigeic predators)
+ Acanthognathus Cryptic species (Small specialized predators)
+     Amblyopone Cryptic species (Small specialized predators)
+    Discothyrea Cryptic species (Small specialized predators)
+     Hypoponera Cryptic species (Small specialized predators)
+        Labidus Cryptic species (Small specialized predators)
+    Neivamyrmex Cryptic species (Small specialized predators)
+     Octostruma Cryptic species (Small specialized predators)
+    Strumigenys Cryptic species (Small specialized predators)
+   Brachymyrmex            Omnivorous soil-and-litter species
+     Camponotus            Omnivorous soil-and-litter species
+  Crematogaster            Omnivorous soil-and-litter species
+       Pheidole            Omnivorous soil-and-litter species
+     Solenopsis            Omnivorous soil-and-litter species
+      Wasmannia            Omnivorous soil-and-litter species
+
+
+====================================================
+BANCO: silva_db 
+====================================================
+Dimensoes: 58 linhas x 2 colunas
+
+                       target                                                              guild
+         Heteroponera microps Small, generalist, low-agility ponerines living in the leaf litter
+           Heteroponera mayri Small, generalist, low-agility ponerines living in the leaf litter
+                   Hypoponera Small, generalist, low-agility ponerines living in the leaf litter
+        Gnamptogenys annulata Small, generalist, low-agility ponerines living in the leaf litter
+        Gnamptogenys continua Small, generalist, low-agility ponerines living in the leaf litter
+ Gnamptogenys reichenspergeri Small, generalist, low-agility ponerines living in the leaf litter
+        Pseudoponera gilberti Small, generalist, low-agility ponerines living in the leaf litter
+          Pseudoponera lenkoi Small, generalist, low-agility ponerines living in the leaf litter
+          Pseudoponera stigma Small, generalist, low-agility ponerines living in the leaf litter
+              Neoponera bucki Small, generalist, low-agility ponerines living in the leaf litter
+          Rasopone ferruginea Small, generalist, low-agility ponerines living in the leaf litter
+                   Dinoponera                        Large, solitary epigeic predatory ponerines
+      Pachycondyla crassinoda                        Large, solitary epigeic predatory ponerines
+          Pachycondyla harpax                        Large, solitary epigeic predatory ponerines
+         Pachycondyla striata                        Large, solitary epigeic predatory ponerines
+        Pachycondyla impressa                        Large, solitary epigeic predatory ponerines
+         Dinoponera australis                        Large, solitary epigeic predatory ponerines
+        Dinoponera quadridens                        Large, solitary epigeic predatory ponerines
+                    Ectatomma                              Generalist predatory ectaheteromorphs
+            Heteroponera dolo                              Generalist predatory ectaheteromorphs
+       Heteroponera monticola                              Generalist predatory ectaheteromorphs
+      Heteroponera dentinodis                              Generalist predatory ectaheteromorphs
+            Heteroponera inca                              Generalist predatory ectaheteromorphs
+         Heteroponera robusta                              Generalist predatory ectaheteromorphs
+        Holcoponera striatula                              Generalist predatory ectaheteromorphs
+        Gnamptogenys gracilis                              Generalist predatory ectaheteromorphs
+        Gnamptogenys moelleri                              Generalist predatory ectaheteromorphs
+        Gnamptogenys conccina                                Poneromorphs with arboreal activity
+       Gnamptogenys pleurodon                                Poneromorphs with arboreal activity
+       Anochetus hohenbergiae                                Poneromorphs with arboreal activity
+            Neoponera villosa                                Poneromorphs with arboreal activity
+      Odontomachus haematodus                                Poneromorphs with arboreal activity
+                  Platythyrea                                Poneromorphs with arboreal activity
+            Neoponera crenata                                Poneromorphs with arboreal activity
+         Neoponera unidentata                                Poneromorphs with arboreal activity
+           Neoponera insignis                                Poneromorphs with arboreal activity
+            Neoponera luteola                                Poneromorphs with arboreal activity
+            Neoponera fisheri                                Poneromorphs with arboreal activity
+         Heteroponera inermis                                Poneromorphs with arboreal activity
+      Heteroponera panamensis                                Poneromorphs with arboreal activity
+           Paraponera clavata                                Poneromorphs with arboreal activity
+       Ectatomma tuberculatum                                Poneromorphs with arboreal activity
+        Odontomachus hastatus                                Poneromorphs with arboreal activity
+              Anochetus mayri                                Poneromorphs with arboreal activity
+                  Stigmatomma                                      Specialized cryptic ponerines
+                  Prionopelta                                      Specialized cryptic ponerines
+          Gnamptogenys banksi                                      Specialized cryptic ponerines
+       Gnamptogenys hartmanni                                      Specialized cryptic ponerines
+           Gnamptogenys horni                                      Specialized cryptic ponerines
+          Gnamptogenys bruchi                                      Specialized cryptic ponerines
+           Typhlomyrmex meire                                      Specialized cryptic ponerines
+           Acropyga fuhrmanni                                      Specialized cryptic ponerines
+   Probolomyrmex neotropicais                                      Specialized cryptic ponerines
+    Probolomyrmex boliviensis                                      Specialized cryptic ponerines
+                    Simopelta                        Semi-nomadic ponerines with column foraging
+          Neoponera marginata                        Semi-nomadic ponerines with column foraging
+          Neoponera commutata                        Semi-nomadic ponerines with column foraging
+                   Leptogenys                        Semi-nomadic ponerines with column foraging
+
+
+====================================================
+BANCO: silvestre_db 
+====================================================
+Dimensoes: 66 linhas x 2 colunas
+
+                      target                                           guild
+          Pheidole gertrudae                         Dominant soil omnivores
+             Pheidole oxyops                         Dominant soil omnivores
+                    Pheidole                         Dominant soil omnivores
+                  Solenopsis                         Dominant soil omnivores
+     Megalomyrmex silvestrii                         Dominant soil omnivores
+               Crematogaster Small arboreal species with massive recruitment
+                 Leptothorax Small arboreal species with massive recruitment
+      Wasmannia auropunctata Small arboreal species with massive recruitment
+        Dinoponera australis                                 Large predators
+         Ectatomma edentatum                                 Large predators
+         Ectatomma permagnum                                 Large predators
+       Odontomachus caelatus                                 Large predators
+  Pachycondyla obscuricornis                                 Large predators
+        Pachycondyla striata                                 Large predators
+        Pachycondyla villosa                                 Large predators
+     Acanthoponera mucronata                                 Large predators
+      Gnamptogenys pleurodon                                 Large predators
+       Odontomachus chelifer                                 Large predators
+                Odontomachus                                 Large predators
+         Pachycondyla harpax                                 Large predators
+                Brachymyrmex                Soil and vegetation opportunists
+                Paratrechina                Soil and vegetation opportunists
+                   Hylomyrma                              Cryptic Myrmicinae
+                  Hypoponera                               Cryptic Ponerinae
+                  Camponotus              Generalist patrolling Camponotines
+         Camponotus atriceps              Generalist patrolling Camponotines
+          Camponotus crassus              Generalist patrolling Camponotines
+      Camponotus melanoticus              Generalist patrolling Camponotines
+          Camponotus rufipes              Generalist patrolling Camponotines
+          Camponotus blandus              Generalist patrolling Camponotines
+       Camponotus cingulatus              Generalist patrolling Camponotines
+         Camponotus lespesii              Generalist patrolling Camponotines
+         Camponotus renggeri              Generalist patrolling Camponotines
+   Camponotus sericeiventris              Generalist patrolling Camponotines
+      Pseudomyrmex elongatus                          Agile Pseudomyrmecines
+     Pseudomyrmex flavidulus                          Agile Pseudomyrmecines
+       Pseudomyrmex gracilis                          Agile Pseudomyrmecines
+       Pseudomyrmex pisinnus                          Agile Pseudomyrmecines
+        Pseudomyrmex schuppi                          Agile Pseudomyrmecines
+         Pseudomyrmex tenuis                          Agile Pseudomyrmecines
+     Pseudomyrmex temitarius                          Agile Pseudomyrmecines
+       Pseudomyrmex unicolor                          Agile Pseudomyrmecines
+      Pseudomurmex kuenckeli                          Agile Pseudomyrmecines
+        Pseudomurmex urbanus                          Agile Pseudomyrmecines
+        Dolichoderus lutosus         Large exudate-collecting dolichoderines
+                Dolichoderus         Large exudate-collecting dolichoderines
+ Acromyrmex landolti balzani        Large-colony leaf-cutting ants (Attines)
+              Atta laevigata        Large-colony leaf-cutting ants (Attines)
+         Trachymyrmex fuscus        Large-colony leaf-cutting ants (Attines)
+     Attasexdens rubropilosa        Large-colony leaf-cutting ants (Attines)
+                 Cyphomyrmex           Cryptic fungus-growing ants (Attines)
+          Mycocepurus goldii           Cryptic fungus-growing ants (Attines)
+                Trachymyrmex           Cryptic fungus-growing ants (Attines)
+         Cyphomyrmex rimosus           Cryptic fungus-growing ants (Attines)
+       Trachymyrmex dichrous           Cryptic fungus-growing ants (Attines)
+      Trachymyrmex farinosus           Cryptic fungus-growing ants (Attines)
+        Trachymyrmex oetkeri           Cryptic fungus-growing ants (Attines)
+        Neivamyrmex pseudops                                 Nomadic species
+          Cephalotes atratus                                    Cephalotines
+        Cephalotes depressus                                    Cephalotines
+          Cephalotes pavonii                                    Cephalotines
+         Cephalotes pusillus                                    Cephalotines
+          Cephalotes minutus                                    Cephalotines
+          Cephalotes pallens                                    Cephalotines
+                  Cephalotes                                    Cephalotines
+               Myrmelachista                          Vegetation specialists
+
+
+====================================================
+BANCO: exotic_db 
+====================================================
+Dimensoes: 25 linhas x 3 colunas
+
+                   species                        source native_in_some_brazil_regions
+      Cardiocondyla emeryi Wong et al. 2023; Vieira 2025                         FALSE
+    Cardiocondyla minutior Wong et al. 2023; Vieira 2025                         FALSE
+   Cardiocondyla obscurior Wong et al. 2023; Vieira 2025                         FALSE
+ Cardiocondyla wroughtonii Wong et al. 2023; Vieira 2025                         FALSE
+  Hypoponera punctatissima              Wong et al. 2023                         FALSE
+      Leptogenys maxillosa Wong et al. 2023; Vieira 2025                         FALSE
+      Monomorium floricola Wong et al. 2023; Vieira 2025                         FALSE
+      Monomorium pharaonis Wong et al. 2023; Vieira 2025                         FALSE
+      Monomorium salomonis              Wong et al. 2023                         FALSE
+          Nylanderia fulva              Wong et al. 2023                          TRUE
+  Paratrechina longicornis Wong et al. 2023; Vieira 2025                         FALSE
+      Pheidole megacephala Wong et al. 2023; Vieira 2025                         FALSE
+    Pheidole punctatissima              Wong et al. 2023                         FALSE
+         Strumigenys emmae Wong et al. 2023; Vieira 2025                         FALSE
+    Strumigenys lanuginosa              Wong et al. 2023                         FALSE
+        Strumigenys rogeri                   Vieira 2025                         FALSE
+   Tapinoma melanocephalum Wong et al. 2023; Vieira 2025                         FALSE
+    Technomyrmex vitiensis                   Vieira 2025                         FALSE
+   Tetramorium bicarinatum Wong et al. 2023; Vieira 2025                         FALSE
+     Tetramorium caldarium Wong et al. 2023; Vieira 2025                         FALSE
+   Tetramorium lanuginosum                   Vieira 2025                         FALSE
+     Tetramorium lucayanum Wong et al. 2023; Vieira 2025                         FALSE
+    Tetramorium simillimum Wong et al. 2023; Vieira 2025                         FALSE
+   Trichomyrmex destructor Wong et al. 2023; Vieira 2025                         FALSE
+    Wasmannia auropunctata              Wong et al. 2023                          TRUE
+
+
+====================================================
+BANCO: endemic_db 
+====================================================
+Dimensoes: 49 linhas x 2 colunas
+
+                      species                  status
+     Acanthostichus flexuosus Endemic Atlantic Forest
+        Apterostigma serratum Endemic Atlantic Forest
+        Brachymyrmex delabiei Endemic Atlantic Forest
+        Brachymyrmex feitosai Endemic Atlantic Forest
+          Camponotus fallatus Endemic Atlantic Forest
+          Camponotus hermanni Endemic Atlantic Forest
+      Camponotus xanthogaster Endemic Atlantic Forest
+                Carebara nuda Endemic Atlantic Forest
+              Carebara pilosa Endemic Atlantic Forest
+        Crematogaster montana Endemic Atlantic Forest
+     Crematogaster stigmatica Endemic Atlantic Forest
+             Discothyrea bobi Endemic Atlantic Forest
+      Eurhopalothrix depressa Endemic Atlantic Forest
+               Fulakora cleae Endemic Atlantic Forest
+        Heteroponera angulata Endemic Atlantic Forest
+        Hylomyrma villemantae Endemic Atlantic Forest
+           Hypoponera leninei Endemic Atlantic Forest
+    Leptanilloides atlanticus Endemic Atlantic Forest
+         Leptogenys academica Endemic Atlantic Forest
+           Leptogenys carioca Endemic Atlantic Forest
+          Monomorium delabiei Endemic Atlantic Forest
+        Mycetagroicus urbanus Endemic Atlantic Forest
+        Mycocepurus castrator Endemic Atlantic Forest
+     Myrmelachista reticulata Endemic Atlantic Forest
+            Neoponera concava Endemic Atlantic Forest
+           Neoponera latinoda Endemic Atlantic Forest
+             Oxyepoecus vivax Endemic Atlantic Forest
+            Pheidole abakytan Endemic Atlantic Forest
+          Pheidole borgmeieri Endemic Atlantic Forest
+         Pheidole brunnescens Endemic Atlantic Forest
+            Pheidole cangussu Endemic Atlantic Forest
+          Pheidole cardinalis Endemic Atlantic Forest
+            Pheidole curupira Endemic Atlantic Forest
+            Pheidole eidmanni Endemic Atlantic Forest
+          Pheidole foederalis Endemic Atlantic Forest
+              Pheidole moseni Endemic Atlantic Forest
+             Pheidole praeses Endemic Atlantic Forest
+             Pheidole protaxi Endemic Atlantic Forest
+         Poneracantha wilsoni Endemic Atlantic Forest
+ Procryptocerus curvistriatus Endemic Atlantic Forest
+        Procryptocerus lenkoi Endemic Atlantic Forest
+         Pseudomyrmex goeldii Endemic Atlantic Forest
+       Rhopalothrix plaumanni Endemic Atlantic Forest
+            Rogeria lacertosa Endemic Atlantic Forest
+   Sphinctomyrmex schoerederi Endemic Atlantic Forest
+       Strumigenys dentinasis Endemic Atlantic Forest
+       Strumigenys substricta Endemic Atlantic Forest
+            Tapinoma gibbosum Endemic Atlantic Forest
+           Typhlomyrmex lavra Endemic Atlantic Forest
+
+
+====================================================
+BANCO: rarity_db 
+====================================================
+Dimensoes: 120 linhas x 3 colunas
+
+                       species assessed rarity_form
+       Acanthoponera mucronata     TRUE      Form 1
+           Acropyga guianensis     TRUE      Form 1
+                Alfaria minuta     TRUE      Form 1
+          Brachymyrmex coactus     TRUE      Form 1
+       Camponotus trapezoideus     TRUE      Form 1
+        Ectatomma tuberculatum     TRUE      Form 1
+         Eurhopalothrix bruchi     TRUE      Form 1
+       Leptogenys unistimulosa     TRUE      Form 1
+            Mayaponera arhuaca     TRUE      Form 1
+          Megalomyrmex incisus     TRUE      Form 1
+      Neivamyrmex punctaticeps     TRUE      Form 1
+      Oxyepoecus longicephalus     TRUE      Form 1
+        Oxyepoecus reticulatus     TRUE      Form 1
+     Procryptocerus convergens     TRUE      Form 1
+           Pseudomyrmex tenuis     TRUE      Form 1
+         Pseudoponera gilberti     TRUE      Form 1
+           Pseudoponera stigma     TRUE      Form 1
+        Strumigenys cultrigera     TRUE      Form 1
+             Strumigenys gytha     TRUE      Form 1
+           Strumigenys precava     TRUE      Form 1
+           Strumigenys schulzi     TRUE      Form 1
+           Strumigenys smithii     TRUE      Form 1
+          Thaumatomyrmex atrox     TRUE      Form 1
+          Wasmannia scrobifera     TRUE      Form 1
+             Apterostigma acre     TRUE      Form 2
+           Camponotus atriceps     TRUE      Form 2
+            Camponotus blandus     TRUE      Form 2
+            Camponotus crassus     TRUE      Form 2
+           Camponotus lespesii     TRUE      Form 2
+              Camponotus senex     TRUE      Form 2
+           Crematogaster arata     TRUE      Form 2
+          Crematogaster rochai     TRUE      Form 2
+             Cyphomyrmex major     TRUE      Form 2
+           Dorymyrmex brunneus     TRUE      Form 2
+       Hypoponera distinguenda     TRUE      Form 2
+        Linepithema leucomelas     TRUE      Form 2
+            Linepithema micans     TRUE      Form 2
+           Mycocepurus goeldii     TRUE      Form 2
+           Mycocepurus smithii     TRUE      Form 2
+         Myrmelachista arthuri     TRUE      Form 2
+      Myrmelachista catharinae     TRUE      Form 2
+         Myrmelachista ruzskyi     TRUE      Form 2
+          Neivamyrmex pseudops     TRUE      Form 2
+       Ochetomyrmex subpolitus     TRUE      Form 2
+            Octostruma balzani     TRUE      Form 2
+          Oxyepoecus plaumanni     TRUE      Form 2
+             Pheidole aberrans     TRUE      Form 2
+            Pheidole fimbriata     TRUE      Form 2
+        Pheidole obscurithorax     TRUE      Form 2
+            Pheidole subarmata     TRUE      Form 2
+         Pogonomyrmex naegelii     TRUE      Form 2
+         Pseudomyrmex gracilis     TRUE      Form 2
+     Pseudomyrmex phyllophilus     TRUE      Form 2
+          Pseudomyrmex schuppi     TRUE      Form 2
+           Solenopsis geminata     TRUE      Form 2
+      Thaumatomyrmex mutilatus     TRUE      Form 2
+      Typhlomyrmex rogenhoferi     TRUE      Form 2
+              Wasmannia rochai     TRUE      Form 2
+            Acropyga exsanguis     TRUE      Form 3
+           Acropyga panamensis     TRUE      Form 3
+         Basiceros convexiceps     TRUE      Form 3
+      Brachymyrmex patagonicus     TRUE      Form 3
+          Camponotus canescens     TRUE      Form 3
+           Cephalotes angustus     TRUE      Form 3
+     Crematogaster corticicola     TRUE      Form 3
+   Cylindromyrmex brasiliensis     TRUE      Form 3
+       Cyphomyrmex transversus     TRUE      Form 3
+            Eciton quadriglume     TRUE      Form 3
+            Ectatomma brunneum     TRUE      Form 3
+           Ectatomma permagnum     TRUE      Form 3
+         Eurhopalothrix gravis     TRUE      Form 3
+         Gnamptogenys haenschi     TRUE      Form 3
+       Gnamptogenys interrupta     TRUE      Form 3
+          Gnamptogenys sulcata     TRUE      Form 3
+         Holcoponera pleurodon     TRUE      Form 3
+                  Labidus mars     TRUE      Form 3
+             Linepithema pulex     TRUE      Form 3
+         Mycetarotes carinatus     TRUE      Form 3
+        Mycetarotes parallelus     TRUE      Form 3
+      Mycetomoellerius urichii     TRUE      Form 3
+           Mycetophylax olitor     TRUE      Form 3
+          Neoponera unidentata     TRUE      Form 3
+      Nesomyrmex echinatinodis     TRUE      Form 3
+             Oxyepoecus bruchi     TRUE      Form 3
+           Oxyepoecus vezenyii     TRUE      Form 3
+      Procryptocerus regularis     TRUE      Form 3
+         Pseudomyrmex oculatus     TRUE      Form 3
+              Rasopone lunaris     TRUE      Form 3
+             Rogeria subarmata     TRUE      Form 3
+      Strumigenys carinithorax     TRUE      Form 3
+            Strumigenys epelys     TRUE      Form 3
+ Strumigenys fridericimuelleri     TRUE      Form 3
+         Brachymyrmex feitosai     TRUE      Form 4
+          Heteroponera inermis     TRUE      Form 4
+          Lachnomyrmex victori     TRUE      Form 4
+         Megalomyrmex iheringi     TRUE      Form 4
+            Megalomyrmex myops     TRUE      Form 4
+        Mycetophylax plaumanni     TRUE      Form 4
+        Oxyepoecus crassinodus     TRUE      Form 4
+         Strumigenys splendens     TRUE      Form 4
+  Typhlomyrmex reichenspergeri     TRUE      Form 4
+          Phalacromyrmex fugax     TRUE      Form 5
+          Poneracantha lucaris     TRUE      Form 5
+          Strumigenys dapsilis     TRUE      Form 5
+          Strumigenys reticeps     TRUE      Form 5
+      Lachnomyrmex nordestinus     TRUE      Form 6
+         Megalomyrmex pusillus     TRUE      Form 6
+             Oxyepoecus browni     TRUE      Form 6
+          Sphinctomyrmex stali     TRUE      Form 6
+       Strumigenys sanctipauli     TRUE      Form 6
+       Brachymyrmex micromegas     TRUE      Form 7
+        Camponotus tripartitus     TRUE      Form 7
+          Diaphoromyrma sofiae     TRUE      Form 7
+       Eurhopalothrix speciosa     TRUE      Form 7
+          Heteroponera robusta     TRUE      Form 7
+        Mycetarotes senticosus     TRUE      Form 7
+          Mycetophylax auritus     TRUE      Form 7
+         Neoponera metanotalis     TRUE      Form 7
+        Strumigenys dentinasis     TRUE      Form 7
+        Strumigenys substricta     TRUE      Form 7
+
+
+====================================================
+BANCO: ant_community 
+====================================================
+Dimensoes: 3 linhas x 6 colunas
+
+ Atta sexdens Camponotus atriceps Pheidole megacephala Wasmannia auropunctata Solenopsis saevissima Nylanderia fulva
+           10                   3                    2                      0                     1                4
+            5                   0                    4                      2                     0                1
+            0                   2                    1                      3                     5                0
+
+
+====================================================
+ANALISE DO GENERIC_DB
+====================================================
+
+Total de registros: 48 
+Gêneros únicos: 48 
+
+Distribuição das guildas:
+
+                    Generalist predators (dominant, cryptic, epigeic, or arboreal) 
+                                                                                14 
+Generalist omnivores (dominant or opportunistic in soil, leaf litter, or arboreal) 
+                                                                                12 
+                                     Specialist litter or soil predators (cryptic) 
+                                                                                10 
+                                      Fungus-growers (soil or leaf litter nesting) 
+                                                                                 7 
+                                  Anemophilous pollen consumers (arboreal nesting) 
+                                                                                 2 
+                     Leaf litter omnivores and scavengers (cryptic or non-cryptic) 
+                                                                                 2 
+
+Distribuição de guild_status:
+
+         Assigned AssignedWithNotes     DataDeficient 
+               44                 3                 1 
+
+Distribuição de foraging_strategy:
+
+                                     Army-ant raiding                                     Solitary foraging 
+                                                    2                                                     1 
+Solitary, predominantly nocturnal, arboreal foraging.                                                  <NA> 
+                                                    1                                                    44 
+
+Registros com valores ausentes:
+           target             guild      guild_status       guild_notes foraging_strategy 
+                0                 1                 0                30                44 
+
+
+--- delabie_db ---
+Registros: 27 
+Alvos únicos: 27 
+
+Guildas:
+
+Cryptic species (Small specialized predators)                       Attini (Fungus-growers) 
+                                            8                                             7 
+    Large Ponerinae (Large epigeic predators)            Omnivorous soil-and-litter species 
+                                            6                                             6 
+
+
+--- silva_db ---
+Registros: 58 
+Alvos únicos: 58 
+
+Guildas:
+
+                               Poneromorphs with arboreal activity 
+                                                                17 
+Small, generalist, low-agility ponerines living in the leaf litter 
+                                                                11 
+                                     Specialized cryptic ponerines 
+                                                                10 
+                             Generalist predatory ectaheteromorphs 
+                                                                 9 
+                       Large, solitary epigeic predatory ponerines 
+                                                                 7 
+                       Semi-nomadic ponerines with column foraging 
+                                                                 4 
+
+
+--- silvestre_db ---
+Registros: 66 
+Alvos únicos: 66 
+
+Guildas:
+
+                                Large predators                          Agile Pseudomyrmecines 
+                                             12                                              10 
+             Generalist patrolling Camponotines                                    Cephalotines 
+                                             10                                               7 
+          Cryptic fungus-growing ants (Attines)                         Dominant soil omnivores 
+                                              7                                               5 
+       Large-colony leaf-cutting ants (Attines) Small arboreal species with massive recruitment 
+                                              4                                               3 
+        Large exudate-collecting dolichoderines                Soil and vegetation opportunists 
+                                              2                                               2 
+                             Cryptic Myrmicinae                               Cryptic Ponerinae 
+                                              1                                               1 
+                                Nomadic species                          Vegetation specialists 
+                                              1                                               1 
+
+
+====================================================
+ANALISE DE ESPECIES EXOTICAS
+====================================================
+Total de registros: 25 
+Espécies únicas: 25 
+
+Fontes:
+
+                  Vieira 2025              Wong et al. 2023 Wong et al. 2023; Vieira 2025 
+                            3                             6                            16 
+
+Distribuição regional:
+
+FALSE  TRUE 
+   23     2 
+
+
+====================================================
+ANALISE DE ESPECIES ENDEMICAS
+====================================================
+Total de registros: 49 
+Espécies únicas: 49 
+
+Endemic Atlantic Forest 
+                     49 
+
+
+====================================================
+ANALISE DE RARIDADE
+====================================================
+Total de registros: 120 
+
+Status de avaliação:
+
+TRUE 
+ 120 
+
+Formas de raridade:
+
+Form 1 Form 2 Form 3 Form 4 Form 5 Form 6 Form 7 
+    24     34     34      9      4      5     10 
+
+
+====================================================
+ANALISE DO ANT_COMMUNITY
+====================================================
+Localidades: 3 
+Espécies: 6 
+
+Matriz completa:
+      Atta sexdens Camponotus atriceps Pheidole megacephala Wasmannia auropunctata Solenopsis saevissima
+Site1           10                   3                    2                      0                     1
+Site2            5                   0                    4                      2                     0
+Site3            0                   2                    1                      3                     5
+      Nylanderia fulva
+Site1                4
+Site2                1
+Site3                0
+
+Somas por espécie:
+          Atta sexdens    Camponotus atriceps   Pheidole megacephala Wasmannia auropunctata  Solenopsis saevissima 
+                    15                      5                      7                      5                      6 
+      Nylanderia fulva 
+                     5 
+
+Somas por localidade:
+Site1 Site2 Site3 
+   20    12    11 
+
+
+====================================================
+COMPARACAO COM SYSDATA.RDA
+====================================================
+generic_db : IDENTICO 
+delabie_db : IDENTICO 
+silva_db : IDENTICO 
+silvestre_db : IDENTICO 
+exotic_db : IDENTICO 
+rarity_db : IDENTICO 
+
+
+FIM DA EXTRACAO DOS RESULTADOS

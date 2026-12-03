@@ -92,7 +92,7 @@ check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
       ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
       ggplot2::scale_fill_manual(values = c("Endemic (AF)" = "#2c7bb6", "Other/Not Listed" = "#abd9e9")) +
       ggplot2::labs(
-        title = "Proportion of Atlantic Forest Endemic Species",
+        title = "Proportion of Atlantic Forest endemic species",
         x = "Status",
         y = "Proportion"
       ) +
@@ -118,13 +118,13 @@ check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
         ggplot2::geom_col(fill = "#2c7bb6", color = "black", width = 0.7) +
         ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
         ggplot2::labs(
-          title = "Endemic Species of the Atlantic Forest",
+          title = "Endemic species of the Atlantic Forest",
           x = NULL,
           y = "Proportion of Total Community"
         ) +
         ggplot2::theme_classic() +
         ggplot2::theme(
-          axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 9),
+          axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, face = "italic", size = 11),
           axis.text.y = ggplot2::element_text(size = 9),
           axis.title = ggplot2::element_text(size = 11),
           plot.title = ggplot2::element_text(hjust = 0.5, size = 12, face = "bold"),
