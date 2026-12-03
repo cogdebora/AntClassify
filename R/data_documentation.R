@@ -19,6 +19,14 @@
 #' \item{silvestre_db}{66 rows and 2 columns: target and guild.}
 #' }
 #'
+#' @details Every database carries a version identifier in
+#' \code{attr(x, "version")}, which is also printed by the
+#' classification functions when \code{verbose = TRUE}. Current versions:
+#' \code{generic_db} 1.0.0, \code{rarity_db} 2.0.0, \code{exotic_db} 2.0.0,
+#' \code{delabie_db} 1.0.0, \code{silvestre_db} 1.0.0, \code{silva_db} 1.0.0,
+#' and \code{endemic_db} 1.0.0. The copies exported by \code{data()} are
+#' identical to the copies used internally by the classification functions.
+#'
 #' @keywords datasets internal
 "delabie_db"
 #' @rdname delabie_db
@@ -56,3 +64,44 @@
 #'
 #' @source \doi{10.6084/m9.figshare.21666191}
 "exotic_db"
+
+#' Ant assemblages along a land-use gradient in the Brazilian Atlantic Forest
+#'
+#' A real, published multi-site community matrix, provided to illustrate the
+#' multi-site pipeline (\code{\link{antclassify_community}}) on field data.
+#' It contains 20 sampling sites and 105 ant species (9,381 individuals)
+#' collected with pitfall traps in the Parque Estadual do Rio Doce,
+#' municipality of Marlieria, Minas Gerais, Brazil. The sites span four
+#' habitats, from primary forest to secondary-forest edge, and therefore
+#' provide a real land-use gradient rather than a single assemblage.
+#'
+#' Unlike \code{\link{ant_community}}, which is a small simulated set used to
+#' demonstrate every branch of the classification functions, this dataset
+#' contains field counts. It has no exotic species and no species from the
+#' Atlantic Forest endemic list, which is expected for a well-preserved
+#' forest reserve: those demonstrations are provided by \code{ant_community}.
+#'
+#' @format A data frame with 20 rows (sites) and 105 columns (species
+#'   abundances). Row names are the original site codes. Site-level habitat
+#'   and disturbance are stored in \code{attr(x, "habitat")} and
+#'   \code{attr(x, "disturbance")}.
+#'
+#' @details The subset was extracted from ATLANTIC ANTS (Silva et al. 2022),
+#' keeping the records contributed by Coelho and Ribeiro (2006), all of which
+#' share a single sampling method (pitfall traps) and a single landscape.
+#' Abundances were summed across traps within each site. Morphospecies are
+#' retained under their original codes (e.g. \emph{Camponotus} sp01); because
+#' they are not identified to species, guild assignment for them is made at
+#' the genus level, and rarity, endemic and exotic classification cannot be
+#' resolved for them.
+#'
+#' @source Silva, R. R. et al. (2022) ATLANTIC ANTS: a data set of ants in
+#'   Atlantic Forests of South America. \emph{Ecology}, 103(2), e03580.
+#'   \doi{10.1002/ecy.3580}. Abundance records from Coelho, I. R. and
+#'   Ribeiro, S. P. (2006).
+#'
+#' @examples
+#' data(atlantic_ants)
+#' dim(atlantic_ants)
+#' table(attr(atlantic_ants, "habitat"))
+"atlantic_ants"

@@ -18,7 +18,7 @@
 #' @export
 check_rarity_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
                                        plot_type = c("status", "species"),
-                                       validate = TRUE, delay = 0.5) {
+                                       validate = FALSE, delay = 0.5) {
 
   plot_type <- match.arg(plot_type)
 

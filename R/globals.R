@@ -1,1 +1,1 @@
-utils::globalVariables(c("species", "prop_community"))
+utils::globalVariables(c("species", "prop_community", "endemic_db"))

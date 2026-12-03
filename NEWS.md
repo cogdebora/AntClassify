@@ -1,3 +1,31 @@
+# AntClassify 0.3.2
+
+* `check_endemic_atlantic_ants()` no longer keeps its own hard-coded species
+  list: it reads the exported `endemic_db` directly. The two copies had
+  diverged (_Camponotus_ "xantogaster" vs. "xanthogaster"), so that species was
+  never detected. A regression test now fails if the screened list and the
+  exported dataset ever differ.
+
+* New dataset `atlantic_ants`: a real 20-site x 105-species pitfall matrix from
+  the Parque Estadual do Rio Doce (Minas Gerais, Brazil), extracted from the
+  ATLANTIC ANTS dataset (Silva et al. 2022, doi:10.1002/ecy.3580). It is used
+  to illustrate `antclassify_community()` on field data across a land-use
+  gradient. The simulated `ant_community` is retained for examples that must
+  exercise every classification branch.
+
+* `validate` now defaults to `FALSE` in `antclassify()`,
+  `assign_guild_ants()`, `check_exotic_ants()`,
+  `check_endemic_atlantic_ants()` and `check_rarity_atlantic_ants()`.
+  Out-of-the-box results therefore no longer depend on network availability
+  or on the GBIF backbone version at run time. Set `validate = TRUE` to opt
+  in; the backbone UUID, DOI and access date are stored as attributes on the
+  output.
+* `ask` now defaults to `interactive()` rather than `TRUE`, so the pipeline
+  never blocks waiting for console input in non-interactive sessions
+  (`Rscript`, `R CMD check`, `knitr`, CI).
+* Fixed the vignette, which accessed the non-existent list elements
+  `$exotics` and `$endemics`; the pipeline returns `$exotic` and `$endemic`.
+
 # AntClassify 0.3.1
 
 * `validate_species_names()` now records the GBIF backbone UUID and DOI

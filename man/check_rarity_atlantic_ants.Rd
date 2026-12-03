@@ -9,7 +9,7 @@ check_rarity_atlantic_ants(
   verbose = TRUE,
   plot = TRUE,
   plot_type = c("status", "species"),
-  validate = TRUE,
+  validate = FALSE,
   delay = 0.5
 )
 }

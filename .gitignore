@@ -8,3 +8,5 @@ doc/
 *.tar.gz
 *.Rcheck/
 coverage/
+tests/testthat/Rplots.pdf
+AntClassify Revisao/

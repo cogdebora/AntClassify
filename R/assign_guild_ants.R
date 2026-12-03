@@ -24,9 +24,9 @@ assign_guild_ants <- function(
     comm,
     verbose = TRUE,
     plot = TRUE,
-    validate = TRUE,
+    validate = FALSE,
     delay = 0.5,
-    ask = TRUE,
+    ask = interactive(),
     preferred_guilds = NULL
 ) {
 

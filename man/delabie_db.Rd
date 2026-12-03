@@ -52,6 +52,14 @@ Their classifications represent independent systems.
 The generic_db database contains the primary AntClassify
 guild assignment and associated metadata. DataDeficient taxa
 have NA in guild and are excluded from guild-proportion plots.
+
+Every database carries a version identifier in
+\code{attr(x, "version")}, which is also printed by the
+classification functions when \code{verbose = TRUE}. Current versions:
+\code{generic_db} 1.0.0, \code{rarity_db} 2.0.0, \code{exotic_db} 2.0.0,
+\code{delabie_db} 1.0.0, \code{silvestre_db} 1.0.0, \code{silva_db} 1.0.0,
+and \code{endemic_db} 1.0.0. The copies exported by \code{data()} are
+identical to the copies used internally by the classification functions.
 }
 \keyword{datasets}
 \keyword{internal}

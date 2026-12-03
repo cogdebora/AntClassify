@@ -18,7 +18,7 @@
 #' @export
 check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
                                         plot_type = c("status", "species"),
-                                        validate = TRUE, delay = 0.5) {
+                                        validate = FALSE, delay = 0.5) {
 
   plot_type <- match.arg(plot_type)
 
@@ -46,26 +46,10 @@ check_endemic_atlantic_ants <- function(comm, verbose = TRUE, plot = TRUE,
 
   if (verbose) message("Step 1: Preparing community data...")
 
-  # Internal endemic species list (Atlantic Forest)
-  endemic_list <- c(
-    "Acanthostichus flexuosus", "Apterostigma serratum", "Brachymyrmex delabiei",
-    "Brachymyrmex feitosai", "Camponotus fallatus", "Camponotus hermanni",
-    "Camponotus xantogaster", "Carebara nuda", "Carebara pilosa",
-    "Crematogaster montana", "Crematogaster stigmatica", "Discothyrea bobi",
-    "Eurhopalothrix depressa", "Fulakora cleae", "Heteroponera angulata",
-    "Hylomyrma villemantae", "Hypoponera leninei", "Leptanilloides atlanticus",
-    "Leptogenys academica", "Leptogenys carioca", "Monomorium delabiei",
-    "Mycetagroicus urbanus", "Mycocepurus castrator", "Myrmelachista reticulata",
-    "Neoponera concava", "Neoponera latinoda", "Oxyepoecus vivax",
-    "Pheidole abakytan", "Pheidole borgmeieri", "Pheidole brunnescens",
-    "Pheidole cangussu", "Pheidole cardinalis", "Pheidole curupira",
-    "Pheidole eidmanni", "Pheidole foederalis", "Pheidole moseni",
-    "Pheidole praeses", "Pheidole protaxi", "Poneracantha wilsoni",
-    "Procryptocerus curvistriatus", "Procryptocerus lenkoi", "Pseudomyrmex goeldii",
-    "Rhopalothrix plaumanni", "Rogeria lacertosa", "Sphinctomyrmex schoerederi",
-    "Strumigenys dentinasis", "Strumigenys substricta", "Tapinoma gibbosum",
-    "Typhlomyrmex lavra"
-  )
+  # Atlantic Forest endemic species. The list is read from the exported
+  # `endemic_db` object rather than duplicated in the source, so that the
+  # documented data and the screened list cannot diverge.
+  endemic_list <- endemic_db$species
 
   # Prepare community data
   numeric_data <- as.data.frame(comm)

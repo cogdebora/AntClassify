@@ -27,7 +27,7 @@
 #' results$endemic$table
 #' results$rarity$table
 #' }
-antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = TRUE, delay = 0.5, ask = TRUE, preferred_guilds = NULL) {
+antclassify <- function(comm, verbose = TRUE, plot = TRUE, validate = FALSE, delay = 0.5, ask = interactive(), preferred_guilds = NULL) {
 
   if (verbose) message("*************************************************")
   if (verbose) message("Starting AntClassify")
