@@ -3,6 +3,7 @@
 ^\.Rhistory$
 ^\.git$
 ^tests/testthat/Rplot.*\.png$
+^tests/testthat/Rplots\.pdf$
 ^Meta$
 ^doc$
 ^.*\.tar\.gz$

@@ -3,8 +3,10 @@
 .RData
 .Ruserdata
 tests/testthat/Rplot*.png
+tests/testthat/Rplots.pdf
 Meta/
 doc/
 *.tar.gz
 *.Rcheck/
 coverage/
+AntClassify Revisao/
